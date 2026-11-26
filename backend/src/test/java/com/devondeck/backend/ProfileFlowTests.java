@@ -1,0 +1,81 @@
+package com.devondeck.backend;
+
+import java.util.UUID;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.mock.web.MockHttpSession;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.ObjectMapper;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+@Transactional
+class ProfileFlowTests {
+    @Autowired MockMvc mvc;
+    @Autowired ObjectMapper json;
+    private static final String ME = "/api/profiles/me";
+    private static final String PROFILE = """
+        {"biography":"API developer","featuredLanguages":["Python","Java"],"otherLanguages":["Go"],
+         "frameworks":["Spring"],"libraries":["React"],"skills":"SQL",
+         "workExperience":{"company":"Example","role":"Intern","duties":""}}
+        """;
+
+    private MockHttpServletRequestBuilder csrf(MockHttpServletRequestBuilder request, MockHttpSession session) throws Exception {
+        var result = mvc.perform(get("/api/auth/csrf").session(session)).andExpect(status().isOk()).andReturn();
+        String token = json.readTree(result.getResponse().getContentAsString()).get("token").asString();
+        return request.session(session).header("X-CSRF-TOKEN", token);
+    }
+
+    private MockHttpSession registerAndLogin(String role) throws Exception {
+        String email = UUID.randomUUID() + "@example.test";
+        String credentials = "{\"email\":\"" + email + "\",\"password\":\"Test-pass1!\"";
+        mvc.perform(post("/api/auth/register/" + role).contentType("application/json")
+                .content(credentials + ",\"firstName\":\"Sam\",\"skills\":\"SQL\",\"companyName\":\"Example\"}"))
+                .andExpect(status().isOk());
+        var anonymous = new MockHttpSession();
+        var result = mvc.perform(csrf(post("/api/auth/signin"), anonymous).contentType("application/json")
+                .content(credentials + "}")).andExpect(status().isOk()).andReturn();
+        var session = (MockHttpSession) result.getRequest().getSession(false);
+        assertNotEquals(anonymous.getId(), session.getId());
+        return session;
+    }
+
+    @Test
+    void sessionOwnershipDirectoryAndProfileLifecycle() throws Exception {
+        mvc.perform(get(ME)).andExpect(status().isUnauthorized());
+        var developer = registerAndLogin("developer");
+        var other = registerAndLogin("developer");
+        var recruiter = registerAndLogin("recruiter");
+        var original = mvc.perform(get(ME).session(developer)).andExpect(jsonPath("$.skills").value("SQL")).andReturn();
+        long id = json.readTree(original.getResponse().getContentAsString()).get("id").asLong();
+
+        mvc.perform(get("/api/profiles").session(developer)).andExpect(status().isForbidden());
+        mvc.perform(get(ME).session(recruiter)).andExpect(status().isForbidden());
+        mvc.perform(put(ME).session(developer).contentType("application/json").content(PROFILE)).andExpect(status().isForbidden());
+        mvc.perform(csrf(put(ME), recruiter).contentType("application/json").content(PROFILE)).andExpect(status().isForbidden());
+        mvc.perform(csrf(put(ME), developer).contentType("application/json")
+                .content(PROFILE.replace("\"Python\",\"Java\"", "\"A\",\"B\",\"C\",\"D\",\"E\",\"F\"")))
+                .andExpect(status().isBadRequest());
+        mvc.perform(csrf(put(ME), developer).contentType("application/json")
+                .content(PROFILE.replace("\"Example\"", "\"\""))).andExpect(status().isBadRequest());
+        mvc.perform(csrf(put(ME), developer).contentType("application/json").content(PROFILE))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.workExperience.role").value("Intern"));
+        mvc.perform(get(ME).session(other)).andExpect(jsonPath("$.biography").isEmpty());
+        mvc.perform(get("/api/profiles").session(recruiter)).andExpect(status().isOk());
+        mvc.perform(get("/api/profiles/" + id).session(recruiter)).andExpect(jsonPath("$.featuredLanguages[0]").value("Python"))
+                .andExpect(jsonPath("$.password").doesNotExist()).andExpect(jsonPath("$.email").doesNotExist());
+        mvc.perform(csrf(post(ME), developer).contentType("application/json").content(PROFILE)).andExpect(status().isConflict());
+        mvc.perform(csrf(delete(ME), developer)).andExpect(status().isNoContent());
+        mvc.perform(get("/api/profiles/" + id).session(recruiter)).andExpect(status().isNotFound());
+        mvc.perform(csrf(post(ME), developer).contentType("application/json").content(PROFILE)).andExpect(status().isCreated());
+        mvc.perform(csrf(post("/api/auth/logout"), developer)).andExpect(status().isNoContent());
+        assertTrue(developer.isInvalid());
+    }
+}
