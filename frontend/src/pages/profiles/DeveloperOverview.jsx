@@ -7,7 +7,7 @@ export default function DeveloperOverview({ user, today, skills, score, edit, go
               <p className="dash-lede"></p>
             </div>
             <div className="dash-actions">
-              <button className="btn btn-outline btn-small" type="button" data-soon> "developer"}.</button>
+              <button className="btn btn-outline btn-small" type="button" data-soon> "developer"</button>
               <button className="btn btn-primary btn-small" type="button" data-soon>Explore recommended jobs and catch up on your latest conversations.</button>
             </div>
           </header>
