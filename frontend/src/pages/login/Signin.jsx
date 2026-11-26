@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import "./css/Signin.css";
+import { sessionRequest } from "../../services/profileApi";
 
 function SignIn() {
 
@@ -22,7 +23,7 @@ function SignIn() {
 
     // Vérifier que les champs ne sont pas vides
     if (!email.trim() || !password) {
-      setMessage("Veuillez remplir tous les champs");
+      setMessage("Please fill in both fields.");
       return;
     }
 
@@ -31,19 +32,7 @@ function SignIn() {
 
     try {
       // Envoyer les identifiants au backend Spring Boot
-      const response = await fetch(
-        "http://localhost:8080/api/auth/signin",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({
-            email: email.trim(),
-            password: password
-          })
-        }
-      );
+      const response = await sessionRequest("/auth/signin", "POST", { email: email.trim(), password });
 
       // Récupérer la réponse du backend
       const text = await response.text();
@@ -52,18 +41,14 @@ function SignIn() {
       // Vérifier si la connexion a réussi
       if (!response.ok) {
         if (response.status === 401 || response.status === 400) {
-          setMessage("Email ou mot de passe incorrect. Veuillez réessayer.");
+          setMessage("Incorrect email or password. Please try again.");
           return;
          }
-         setMessage("Impossible de se connecter. Veuillez réessayer plus tard.");
+         setMessage("Sign-in failed. Please try again.");
           return;
         }
 
-      // Enregistrer les informations utiles de l'utilisateur
-      // Ne jamais enregistrer son mot de passe
-      sessionStorage.setItem("user", JSON.stringify(data));
-
-      setMessage("Connexion réussie !");
+      setMessage("Signed in successfully.");
 
       // Rediriger selon le rôle
       if (data.role === "DEVELOPER") {

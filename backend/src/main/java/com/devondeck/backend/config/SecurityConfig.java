@@ -23,9 +23,16 @@ public class SecurityConfig
         {
                 http
                 .cors(Customizer.withDefaults())
-                .csrf(csrf -> csrf.disable())
+                .csrf(csrf -> csrf.ignoringRequestMatchers("/api/auth/register/developer", "/api/auth/register/recruiter"))
+                .requestCache(cache -> cache.disable())
+                .exceptionHandling(errors -> errors.authenticationEntryPoint(
+                        (request, response, exception) -> response.sendError(401)))
+                .logout(logout -> logout.logoutUrl("/api/auth/logout")
+                        .logoutSuccessHandler((request, response, auth) -> response.setStatus(204)))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/auth/**").permitAll()
+                        .requestMatchers("/api/auth/signin", "/api/auth/csrf", "/api/auth/register/**").permitAll()
+                        .requestMatchers("/api/profiles/me").hasRole("DEVELOPER")
+                        .requestMatchers("/api/profiles", "/api/profiles/*").hasRole("RECRUITER")
                         .anyRequest().authenticated()
                 );
                 return http.build();
@@ -39,6 +46,7 @@ public class SecurityConfig
                 "http://localhost:3000"));
                 configuration.setAllowedMethods(List.of(
                 "GET", "POST", "PUT", "DELETE", "OPTIONS"));
+                configuration.setAllowCredentials(true);
                 configuration.setAllowedHeaders(List.of("*"));
                 UrlBasedCorsConfigurationSource source=new UrlBasedCorsConfigurationSource();
                 source.registerCorsConfiguration("/**", configuration);

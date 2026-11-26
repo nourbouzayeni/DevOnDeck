@@ -1,3 +1,4 @@
+import ExperienceFields from "../profiles/ExperienceFields";
 import { useState } from "react";
 import PhoneInput, {
   isValidPhoneNumber
@@ -132,7 +133,7 @@ function Signup() {
         // Transformer le tableau en String
         skills: formData.skills.join(", "),
         education: formData.education,
-        experience: formData.experience,
+        workExperience: formData.workExperience,
         portfolio: formData.portfolio
       };
     }
@@ -189,17 +190,16 @@ function Signup() {
     try 
     {
       setLoading(true);
-      let result;
       // ENVOYER LES DONNEES VERS LA BONNE API
       if (role === "developer") {
-        result = await registerDeveloper(dataToSend);
+        await registerDeveloper(dataToSend);
       } else {
-        result = await registerRecruiter(dataToSend);
+        await registerRecruiter(dataToSend);
       }
       // MESSAGE DE SUCCES
       setSuccess
       (
-        result.message || "Account created successfully!"
+        "Account created successfully!"
       );
       // REINITIALISER LE FORMULAIRE
       setFormData({
@@ -454,18 +454,8 @@ function Signup() {
                     required
                   />
                 </div>
-                <div className="form-group">
-                  <label>
-                    Experience
-                  </label>
-                  <input
-                    type="text"
-                    name="experience"
-                    placeholder="Your professional experience"
-                    value={formData.experience}
-                    onChange={handleChange}
-                  />
-                </div>
+                <ExperienceFields value={formData.workExperience}
+                  onChange={workExperience => setFormData(prev => ({ ...prev, workExperience }))} />
                 <div className="form-group">
                   <label>
                     Portfolio / GitHub

@@ -3,7 +3,7 @@
   --blue: #C4DAE8;
   --butter: #FEEFB8;
   --chocopie: #432F2E;
-  --white: #FFFEFC;
+  --white: var(--card);
   --blue-dark: #8EADBF;
 }
 
@@ -16,7 +16,7 @@
   align-items: center;
   justify-content: center;
   background: var(--blue);
-  font-family: "Segoe UI", sans-serif;
+  font-family: "Manrope", sans-serif;
   padding: 30px;
   box-sizing: border-box;
 }
@@ -44,7 +44,7 @@
 }
 
 .signin-form > p:first-of-type {
-  color: #897674;
+  color: #7d6b64;
   font-size: 14px;
   text-align: center;
   margin-bottom: 32px;
@@ -67,9 +67,9 @@
   box-sizing: border-box;
   padding: 14px 16px;
   margin-bottom: 20px;
-  border: 1.5px solid #E4E5E5;
+  border: 1.5px solid var(--line);
   border-radius: 12px;
-  background: #FAFAF8;
+  background: #f7f2e7;
   color: var(--chocopie);
   font-size: 15px;
   outline: none;
@@ -78,12 +78,12 @@
 
 .signin-form input:focus {
   border-color: var(--blue-dark);
-  background: white;
+  background: var(--card);
   box-shadow: 0 0 0 4px rgba(196, 218, 232, 0.4);
 }
 
 .signin-form input::placeholder {
-  color: #B3A7A5;
+  color: #7d6b64;
 }
 
 /* Button */
@@ -127,7 +127,7 @@
 
 .signin-form > p:last-of-type {
   text-align: center;
-  color: #897674;
+  color: #7d6b64;
   font-size: 14px;
   margin-top: 25px;
 }
