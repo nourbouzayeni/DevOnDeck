@@ -11,6 +11,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.http.HttpStatus;
+
 @Service
 public class AuthService 
 {
@@ -92,4 +93,31 @@ public class AuthService
         // Enregistrer le profil
         recruiterRepository.save(recruiter);
     }
+   
+// CONNEXION D'UN UTILISATEUR
+
+public User login(String email, String password) {
+
+    // Rechercher l'utilisateur à partir de son email
+    User user = userRepository.findByEmail(email)
+        .orElseThrow(() -> new ResponseStatusException(
+            HttpStatus.UNAUTHORIZED,
+            "Email ou mot de passe incorrect"
+        ));
+
+    // Vérifier si le mot de passe saisi correspond au mot de passe enregistré
+    if (!passwordEncoder.matches(password, user.getPassword())) {
+
+        // Si le mot de passe est incorrect, retourner une erreur 401
+        throw new ResponseStatusException(
+            HttpStatus.UNAUTHORIZED,
+            "Email ou mot de passe incorrect"
+        );
+    }
+
+    // Si les identifiants sont corrects, retourner l'utilisateur
+    return user;
 }
+}
+
+
