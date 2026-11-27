@@ -32,7 +32,8 @@ public class SecurityConfig
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/auth/signin", "/api/auth/csrf", "/api/auth/register/**").permitAll()
                         .requestMatchers("/api/profiles/me").hasRole("DEVELOPER")
-                        .requestMatchers("/api/profiles", "/api/profiles/*").hasRole("RECRUITER")
+                        .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/profiles", "/api/profiles/*").hasAnyRole("DEVELOPER", "RECRUITER")
+                        .requestMatchers("/api/workspace", "/api/workspace/**").hasRole("DEVELOPER")
                         .anyRequest().authenticated()
                 );
                 return http.build();

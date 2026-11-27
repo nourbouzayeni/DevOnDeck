@@ -15,7 +15,10 @@ public class ProfileService {
     private final DeveloperRepository developers;
     private final UserRepository users;
 
-    public ProfileService(DeveloperRepository developers, UserRepository users) {
+    private final DeveloperActivityRepository activities;
+
+    public ProfileService(DeveloperRepository developers, UserRepository users, DeveloperActivityRepository activities) {
+        this.activities = activities;
         this.developers = developers;
         this.users = users;
     }
@@ -30,8 +33,12 @@ public class ProfileService {
         return developers.findAll().stream().map(ProfileView::from).toList();
     }
 
-    public ProfileView one(long id) {
-        return ProfileView.from(developers.findById(id).orElseThrow(() -> new ResponseStatusException(NOT_FOUND)));
+    @Transactional
+    public ProfileView one(long id, long viewerId) {
+        var profile = developers.findById(id).orElseThrow(() -> new ResponseStatusException(NOT_FOUND));
+        long ownerId = profile.getUser().getId();
+        if (ownerId != viewerId) activities.recordView(ownerId, viewerId);
+        return ProfileView.from(profile);
     }
 
     @Transactional

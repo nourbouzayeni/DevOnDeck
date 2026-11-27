@@ -7,17 +7,17 @@ function Brand() {
 
 export default function DeveloperWorkspace({ user, page, go, edit, logout, children }) {
   const initials = [user.firstName, user.lastName].map(name => name?.[0]).join("").toUpperCase();
-  function nav(label, count) {
+  function nav(label) {
     return <button className={"nav-item" + (page === label ? " active" : "")} onClick={() => go(label)}>
-      {label}{count && <span className="nav-count">{count}</span>}</button>;
+      {label}</button>;
   }
   return <div className="dev-workspace"><div className="app">
     <aside className="sidebar">
-      <div className="sidebar-top"><Brand/><span className="tag tag--light" title="Jobs, applications, messages and activity metrics show sample data">Demo</span></div>
+      <div className="sidebar-top"><Brand/></div>
       <div className="workspace"><span className="workspace-avatar">{initials}</span><span className="workspace-copy"><strong>Personal workspace</strong><span>Developer account</span></span></div>
       <nav className="app-nav" aria-label="Workspace navigation"><span className="nav-label">Workspace</span>
-        {nav("Overview")}{nav("Jobs",24)}{nav("Applications")}{nav("Messages",3)}
-        <span className="nav-label">Account</span>{nav("My profile")}{nav("Notifications")}
+        {nav("Overview")}{nav("Jobs")}{nav("Applications")}{nav("Messages")}{nav("Developers")}
+        <span className="nav-label">Account</span>{nav("My profile")}{nav("My CV")}{nav("Notifications")}
       </nav>
       <div className="side-promo"><strong>Your developer profile.</strong><p>Show recruiters your skills and experience.</p><button onClick={edit}>Complete my profile</button></div>
       <div className="side-user"><span className="avatar">{initials}</span><span className="side-user-copy"><strong>{user.firstName} {user.lastName}</strong><span>Developer</span></span>
@@ -29,6 +29,7 @@ export default function DeveloperWorkspace({ user, page, go, edit, logout, child
       <button className="bell" onClick={() => go("Notifications")} aria-label="Notifications">●</button>
       <button className="avatar top-avatar" onClick={() => go("My profile")} aria-label="My profile">{initials}</button>
       <button className="logout mobile-logout" onClick={logout} aria-label="Sign out">↩</button></div></header>
+      <nav className="mobile-workspace-nav" aria-label="Workspace pages"><label>Workspace <select value={page} onChange={e => go(e.target.value)}>{["Overview","Jobs","Applications","Messages","Developers","My profile","My CV","Notifications"].map(label => <option key={label}>{label}</option>)}</select></label></nav>
       <main className="content">{page !== "Overview" && <p className="profile-controls"><button onClick={() => go("Overview")}>← Overview</button></p>}{children}</main>
     </div></div></div>;
 }

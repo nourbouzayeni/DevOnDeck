@@ -7,7 +7,9 @@ export async function sessionRequest(path, method = "GET", body) {
     if (!csrf.ok) throw new Error("Could not verify your session. Please try again.");
     options.headers["X-CSRF-TOKEN"] = (await csrf.json()).token;
   }
-  if (body !== undefined) {
+  if (body instanceof FormData) {
+    options.body = body;
+  } else if (body !== undefined) {
     options.headers["Content-Type"] = "application/json";
     options.body = JSON.stringify(body);
   }

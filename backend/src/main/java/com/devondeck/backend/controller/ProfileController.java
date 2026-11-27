@@ -34,5 +34,7 @@ public class ProfileController {
     public List<ProfileView> directory() { return profiles.directory(); }
 
     @GetMapping("/{id}")
-    public ProfileView one(@PathVariable long id) { return profiles.one(id); }
+    public ProfileView one(@PathVariable long id, Principal principal) {
+        return profiles.one(id, Long.parseLong(principal.getName()));
+    }
 }

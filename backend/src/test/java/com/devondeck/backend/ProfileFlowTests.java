@@ -7,7 +7,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.test.web.servlet.request.AbstractMockHttpServletRequestBuilder;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.ObjectMapper;
 import static org.junit.jupiter.api.Assertions.*;
@@ -27,7 +27,7 @@ class ProfileFlowTests {
          "workExperience":{"company":"Example","role":"Intern","duties":""}}
         """;
 
-    private MockHttpServletRequestBuilder csrf(MockHttpServletRequestBuilder request, MockHttpSession session) throws Exception {
+    private <T extends AbstractMockHttpServletRequestBuilder<T>> T csrf(T request, MockHttpSession session) throws Exception {
         var result = mvc.perform(get("/api/auth/csrf").session(session)).andExpect(status().isOk()).andReturn();
         String token = json.readTree(result.getResponse().getContentAsString()).get("token").asString();
         return request.session(session).header("X-CSRF-TOKEN", token);
@@ -53,10 +53,22 @@ class ProfileFlowTests {
         var developer = registerAndLogin("developer");
         var other = registerAndLogin("developer");
         var recruiter = registerAndLogin("recruiter");
+        mvc.perform(get("/api/workspace").session(developer))
+                .andExpect(jsonPath("$.profileViews").value(0)).andExpect(jsonPath("$.entries").isEmpty());
+        mvc.perform(get("/api/workspace/cv").session(recruiter)).andExpect(status().isForbidden());
+        mvc.perform(csrf(put("/api/workspace/cv"), developer).contentType("application/json")
+                .content("{\"summary\":\"Backend engineer\"}")).andExpect(status().isOk());
+        mvc.perform(get("/api/workspace/cv").session(other)).andExpect(jsonPath("$.fields.summary").isEmpty());
+        var pdf = new org.springframework.mock.web.MockMultipartFile("file", "resume.pdf",
+                "application/pdf", "%PDF-1.7\n".getBytes(java.nio.charset.StandardCharsets.US_ASCII));
+        mvc.perform(csrf(multipart(org.springframework.http.HttpMethod.PUT, "/api/workspace/cv/file").file(pdf), developer))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.fields.summary").value("Backend engineer"));
+        mvc.perform(get("/api/workspace/cv/file").session(developer)).andExpect(content().bytes(pdf.getBytes()));
+        mvc.perform(get("/api/workspace/cv/file").session(other)).andExpect(status().isNotFound());
         var original = mvc.perform(get(ME).session(developer)).andExpect(jsonPath("$.skills").value("SQL")).andReturn();
         long id = json.readTree(original.getResponse().getContentAsString()).get("id").asLong();
 
-        mvc.perform(get("/api/profiles").session(developer)).andExpect(status().isForbidden());
+        mvc.perform(get("/api/profiles").session(developer)).andExpect(status().isOk());
         mvc.perform(get(ME).session(recruiter)).andExpect(status().isForbidden());
         mvc.perform(put(ME).session(developer).contentType("application/json").content(PROFILE)).andExpect(status().isForbidden());
         mvc.perform(csrf(put(ME), recruiter).contentType("application/json").content(PROFILE)).andExpect(status().isForbidden());
@@ -72,6 +84,8 @@ class ProfileFlowTests {
         mvc.perform(get("/api/profiles/" + id).session(recruiter)).andExpect(jsonPath("$.featuredLanguages[0]").value("Python"))
                 .andExpect(jsonPath("$.password").doesNotExist()).andExpect(jsonPath("$.email").doesNotExist());
         mvc.perform(csrf(post(ME), developer).contentType("application/json").content(PROFILE)).andExpect(status().isConflict());
+        mvc.perform(get("/api/profiles/" + id).session(recruiter)).andExpect(status().isOk());
+        mvc.perform(get("/api/workspace").session(developer)).andExpect(jsonPath("$.profileViews").value(1));
         mvc.perform(csrf(delete(ME), developer)).andExpect(status().isNoContent());
         mvc.perform(get("/api/profiles/" + id).session(recruiter)).andExpect(status().isNotFound());
         mvc.perform(csrf(post(ME), developer).contentType("application/json").content(PROFILE)).andExpect(status().isCreated());
