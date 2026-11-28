@@ -1,0 +1,822 @@
+import { useNavigate } from "react-router-dom";
+import { useState } from "react";
+import "./Visitor.css";
+import jobs from "../../data/jobs";
+import developers from "../../data/developers";
+
+
+function Visitor() {
+  const navigate = useNavigate();
+  const [searchJobs, setSearchJobs] = useState("");
+  const [searchDevelopers, setSearchDevelopers] = useState("");
+  const [selectedJob, setSelectedJob] = useState(null);
+  const [selectedDeveloper, setSelectedDeveloper] = useState(null);
+  const [activeSection, setActiveSection] = useState("Overview");
+
+
+
+
+  // RECHERCHE DES OFFRES
+  const filteredJobs = jobs.filter((job) =>
+    [
+      job.title,
+      job.company,
+      job.location,
+      job.type,
+      ...job.skills
+    ]
+      .join(" ")
+      .toLowerCase()
+      .includes(searchJobs.toLowerCase())
+  );
+
+
+
+
+  // RECHERCHE DES DEVELOPPEURS
+  const filteredDevelopers = developers.filter((developer) =>
+    [
+      developer.name,
+      developer.title,
+      developer.location,
+      developer.bio,
+      ...developer.skills
+    ]
+      .join(" ")
+      .toLowerCase()
+      .includes(searchDevelopers.toLowerCase())
+  );
+
+
+
+
+  // NAVIGATION
+const handleNavigation = (page) => {
+  setActiveSection(page);
+
+  const pageMap = {
+    "Sign in": "/signin",
+    "Create developer account": "/signup",
+    "Create organization account": "/signup",
+    "Create account": "/signup",
+    "auth-choice": "/auth-choice"
+  };
+
+  if (pageMap[page]) {
+    navigate(pageMap[page]);
+    return;
+  }
+
+  // Overview : rester sur Visitor et revenir en haut
+  if (page === "Overview") {
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth"
+    });
+    return;
+  }
+
+  const sectionMap = {
+    Jobs: "visitor-jobs",
+    Developers: "visitor-developers",
+    "About DevOnDeck": "visitor-about",
+    "For developers": "visitor-for-developers",
+    "For organizations": "visitor-for-organizations"
+  };
+
+  const section = document.getElementById(sectionMap[page]);
+
+  section?.scrollIntoView({ behavior: "smooth" });
+};
+
+
+// POSTULER À UNE OFFRE
+const handleApply = () => {
+  setSelectedJob(null);
+  navigate("/auth-choice");
+};
+
+
+
+  // ACCEDER AU CV COMPLET
+  const handleFullProfile = () => {
+  setSelectedDeveloper(null);
+  navigate("/auth-choice");
+};
+
+  return (
+    <div className="visitor-layout">
+
+      {/* SIDEBAR */}
+      <aside className="visitor-sidebar">
+
+        <div className="visitor-logo">
+          <span className="visitor-logo-icon">▰</span>
+          <span>Dev<em>On</em>Deck</span>
+        </div>
+
+        <div className="visitor-workspace">
+          <div className="visitor-avatar">V</div>
+
+          <div>
+            <strong>Public workspace</strong>
+            <span>Visitor account</span>
+          </div>
+        </div>
+
+        <div className="visitor-sidebar-label">
+          DISCOVER
+        </div>
+
+        <nav className="visitor-navigation">
+
+          {[
+            "Overview",
+            "Jobs",
+            "Developers",
+            "About DevOnDeck",
+            "For developers",
+            "For organizations"
+          ].map((item) => (
+
+            <button
+              key={item}
+              className={
+                activeSection === item
+                  ? "visitor-nav-item visitor-nav-active"
+                  : "visitor-nav-item"
+              }
+              onClick={() => handleNavigation(item)}
+            >
+              {item}
+            </button>
+
+          ))}
+
+        </nav>
+
+        <div className="visitor-sidebar-label visitor-account-label">
+          ACCOUNT
+        </div>
+
+        <nav className="visitor-navigation">
+
+          <button
+            className="visitor-nav-item"
+            onClick={() => handleNavigation("Sign in")}
+          >
+            Sign in
+          </button>
+
+          <button
+            className="visitor-nav-item"
+           onClick={() => handleNavigation("Create account")}
+          >
+            Create account
+          </button>
+
+        </nav>
+
+        <div className="visitor-sidebar-promo">
+
+          <h3>Join DevOnDeck</h3>
+
+          <p>
+            Discover opportunities or connect with developers.
+          </p>
+
+          <button onClick={() => handleNavigation("Create account")}>
+            Create account →
+          </button>
+
+        </div>
+
+        <div className="visitor-sidebar-footer">
+          DevOnDeck © 2026
+        </div>
+
+      </aside>
+
+      {/* MAIN */}
+      <main className="visitor-main">
+
+        {/* TOPBAR */}
+        <header className="visitor-topbar">
+
+          <div className="visitor-breadcrumb">
+            Public workspace <span>/</span> Overview
+          </div>
+
+          <div className="visitor-top-buttons">
+
+            <button
+            className="visitor-login-button"
+            onClick={() => handleNavigation("Sign in")}
+            >
+              Sign in
+              </button>
+
+            <button
+            className="visitor-register-button"
+            onClick={() => handleNavigation("Create account")}
+            >
+              Join DevOnDeck
+              </button>
+
+          </div>
+
+        </header>
+
+        {/* HERO */}
+        <section
+          className="visitor-hero"
+          id="visitor-overview"
+        >
+
+          <div className="visitor-hero-content">
+
+            <span className="visitor-eyebrow">
+              WELCOME TO DEVONDECK
+            </span>
+
+            <h1>
+              Discover talent.
+              <br />
+              <em>Find opportunities.</em>
+            </h1>
+
+            <p>
+              Explore job opportunities, discover developers
+              and connect with the technology community.
+            </p>
+
+            <div className="visitor-hero-actions">
+
+              <button
+                className="visitor-primary-button"
+                onClick={() => navigate("Jobs")}
+              >
+                Explore jobs →
+              </button>
+
+              <button
+                className="visitor-outline-button"
+                onClick={() => navigate("Developers")}
+              >
+                Discover developers
+              </button>
+
+            </div>
+
+          </div>
+
+          <div className="visitor-hero-art">
+
+            <div className="visitor-art-circle"></div>
+
+            <div className="visitor-art-text">
+              Dev<em>On</em>Deck
+            </div>
+
+          </div>
+
+        </section>
+
+        {/* STATS */}
+        <section className="visitor-stat-grid">
+
+          <article className="visitor-stat blue">
+            <span>Recruitment</span>
+            <h2>Explore</h2>
+            <p>Discover available opportunities</p>
+          </article>
+
+          <article className="visitor-stat yellow">
+            <span>Developer community</span>
+            <h2>Discover</h2>
+            <p>Explore skills and profiles</p>
+          </article>
+
+          <article className="visitor-stat white">
+            <span>Organizations</span>
+            <h2>Connect</h2>
+            <p>Recruit technical talent</p>
+          </article>
+
+        </section>
+
+        {/* JOBS */}
+        <section
+          className="visitor-section"
+          id="visitor-jobs"
+        >
+
+          <div className="visitor-section-heading">
+
+            <div>
+              <span className="visitor-eyebrow">
+                CAREER OPPORTUNITIES
+              </span>
+
+              <h2>Explore job offers</h2>
+            </div>
+
+          </div>
+
+          <div className="visitor-search-box">
+
+            <span className="visitor-search-icon">⌕</span>
+
+            <input
+              type="text"
+              placeholder="Search jobs, companies or skills..."
+              value={searchJobs}
+              onChange={(e) => setSearchJobs(e.target.value)}
+            />
+
+            {searchJobs && (
+              <button onClick={() => setSearchJobs("")}>
+                Clear
+              </button>
+            )}
+
+          </div>
+
+          <div className="visitor-job-grid">
+
+            {filteredJobs.length > 0 ? (
+
+              filteredJobs.map((job) => (
+
+                <article
+                  className="visitor-job-card"
+                  key={job.id}
+                >
+
+                  <div className="visitor-job-header">
+
+                    <div className="visitor-company-avatar">
+                      {job.company.charAt(0)}
+                    </div>
+
+                    <div className="visitor-job-title">
+
+                      <h3>{job.title}</h3>
+
+                      <span>{job.company}</span>
+
+                    </div>
+
+                    <span className="visitor-job-type">
+                      {job.type}
+                    </span>
+
+                  </div>
+
+                  <p className="visitor-job-description">
+                    {job.description}
+                  </p>
+
+                  <div className="visitor-job-location">
+                    ⌖ {job.location}
+                  </div>
+
+                  <div className="visitor-job-skills">
+
+                    {job.skills.map((skill) => (
+                      <span key={skill}>{skill}</span>
+                    ))}
+
+                  </div>
+
+                  <button
+                    className="visitor-view-offer"
+                    onClick={() => setSelectedJob(job)}
+                  >
+                    View offer →
+                  </button>
+
+                </article>
+
+              ))
+
+            ) : (
+
+              <div className="visitor-no-jobs">
+                <h3>No jobs found</h3>
+                <p>Try another search.</p>
+              </div>
+
+            )}
+
+          </div>
+
+        </section>
+
+        {/* DEVELOPERS */}
+        <section
+          className="visitor-section"
+          id="visitor-developers"
+        >
+
+          <div className="visitor-section-heading">
+
+            <div>
+              <span className="visitor-eyebrow">
+                DEVELOPER COMMUNITY
+              </span>
+
+              <h2>Discover developers</h2>
+
+              <p className="visitor-section-description">
+                Explore public profiles and technical skills.
+                Full CVs and private information require an account.
+              </p>
+
+            </div>
+
+          </div>
+
+          <div className="visitor-search-box">
+
+            <span className="visitor-search-icon">⌕</span>
+
+            <input
+              type="text"
+              placeholder="Search developers or skills..."
+              value={searchDevelopers}
+              onChange={(e) => setSearchDevelopers(e.target.value)}
+            />
+
+            {searchDevelopers && (
+              <button onClick={() => setSearchDevelopers("")}>
+                Clear
+              </button>
+            )}
+
+          </div>
+
+          <div className="visitor-developer-grid">
+
+            {filteredDevelopers.length > 0 ? (
+
+              filteredDevelopers.map((developer) => (
+
+                <article
+                  className="visitor-developer-card"
+                  key={developer.id}
+                >
+
+                  <div className="visitor-developer-header">
+
+                    <div className="visitor-developer-avatar">
+                      {developer.initials}
+                    </div>
+
+                    <span className="visitor-availability">
+                      {developer.availability}
+                    </span>
+
+                  </div>
+
+                  <h3>{developer.title}</h3>
+
+                  <p className="visitor-developer-name">
+                    {developer.name}
+                  </p>
+
+                  <p className="visitor-developer-location">
+                    ⌖ {developer.location}
+                  </p>
+
+                  <p className="visitor-developer-bio">
+                    {developer.bio}
+                  </p>
+
+                  <div className="visitor-job-skills">
+
+                    {developer.skills.map((skill) => (
+                      <span key={skill}>{skill}</span>
+                    ))}
+
+                  </div>
+
+                  <button
+                    className="visitor-view-profile"
+                    onClick={() => setSelectedDeveloper(developer)}
+                  >
+                    View profile →
+                  </button>
+
+                </article>
+
+              ))
+
+            ) : (
+
+              <div className="visitor-no-jobs">
+                <h3>No developers found</h3>
+                <p>Try searching for another skill.</p>
+              </div>
+
+            )}
+
+          </div>
+
+        </section>
+
+        {/* DEVELOPERS PROMO */}
+        <section
+          className="visitor-feature-grid"
+          id="visitor-for-developers"
+        >
+
+          <article className="visitor-feature developer-feature">
+
+            <span className="visitor-eyebrow">
+              FOR DEVELOPERS
+            </span>
+
+            <h2>
+              Showcase your
+              <br />
+              technical skills.
+            </h2>
+
+            <p>
+              Create a profile, showcase your skills,
+              explore opportunities and apply for jobs.
+            </p>
+
+            <button
+              onClick={() => handleNavigation("Create developer account")}
+            >
+              Create developer account →
+            </button>
+
+          </article>
+
+          {/* ORGANIZATIONS */}
+          <article
+            className="visitor-feature organization-feature"
+            id="visitor-for-organizations"
+          >
+
+            <span className="visitor-eyebrow">
+              FOR ORGANIZATIONS
+            </span>
+
+            <h2>
+              Find the talent
+              <br />
+              you need.
+            </h2>
+
+            <p>
+              Discover developers, access detailed profiles
+              and recruit technical talent.
+            </p>
+
+            <button
+              onClick={() => handleNavigation("Create organization account")}
+            >
+              Create organization account →
+            </button>
+
+          </article>
+
+        </section>
+
+        {/* ABOUT */}
+        <section
+          className="visitor-about-section"
+          id="visitor-about"
+        >
+
+          <span className="visitor-eyebrow">
+            ABOUT DEVONDECK
+          </span>
+
+          <h2>Where talent meets opportunity.</h2>
+
+          <p>
+            DevOnDeck is a recruitment platform designed to connect
+            developers and organizations. Developers can showcase
+            their skills and discover jobs, while organizations
+            can explore talent and recruit suitable candidates.
+          </p>
+
+        </section>
+
+        {/* FOOTER */}
+        <footer className="visitor-footer">
+
+          <div className="visitor-footer-logo">
+            Dev<em>On</em>Deck
+          </div>
+
+          <p>Connecting developers and organizations.</p>
+
+          <span>© 2026 DevOnDeck</span>
+
+        </footer>
+
+      </main>
+
+      {/* JOB DETAILS */}
+      {selectedJob && (
+
+        <div
+          className="visitor-modal-overlay"
+          onClick={() => setSelectedJob(null)}
+        >
+
+          <div
+            className="visitor-job-modal"
+            onClick={(e) => e.stopPropagation()}
+          >
+
+            <button
+              className="visitor-modal-close"
+              onClick={() => setSelectedJob(null)}
+            >
+              ×
+            </button>
+
+            <span className="visitor-eyebrow">
+              JOB DETAILS
+            </span>
+
+            <div className="visitor-modal-header">
+
+              <div className="visitor-company-avatar modal-avatar">
+                {selectedJob.company.charAt(0)}
+              </div>
+
+              <div>
+                <h1>{selectedJob.title}</h1>
+                <p>{selectedJob.company}</p>
+              </div>
+
+            </div>
+
+            <div className="visitor-modal-meta">
+
+              <span>⌖ {selectedJob.location}</span>
+              <span>{selectedJob.type}</span>
+              <span>{selectedJob.level || "Not specified"}</span>
+
+            </div>
+
+            <hr />
+
+            <h2>About this position</h2>
+
+            <p className="visitor-modal-description">
+              {selectedJob.description}
+            </p>
+
+            <h2>Responsibilities</h2>
+            <ul className="visitor-modal-list">
+              {(selectedJob.missions || []).map((mission, index) => (
+                <li key={index}>{mission}</li>
+                ))}
+                </ul>
+
+            <h2>Requirements</h2>
+            <ul className="visitor-modal-list">
+              {(selectedJob.requirements || []).map((requirement, index) => (
+                <li key={index}>{requirement}</li>
+                ))}
+                </ul>
+
+           <h2>Technologies</h2>
+           <div className="visitor-job-skills">
+            {(selectedJob.skills || []).map((skill) => (
+              <span key={skill}>{skill}</span>
+              ))}
+              </div>
+
+            <div className="visitor-apply-box">
+
+              <h3>Interested in this opportunity?</h3>
+
+              <p>
+                Sign in or create a developer account to apply.
+              </p>
+
+              <button
+                className="visitor-apply-button"
+                onClick={handleApply}
+              >
+                Apply now →
+              </button>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      )}
+
+      {/* PUBLIC DEVELOPER PROFILE */}
+      {selectedDeveloper && (
+
+        <div
+          className="visitor-modal-overlay"
+          onClick={() => setSelectedDeveloper(null)}
+        >
+
+          <div
+            className="visitor-job-modal"
+            onClick={(e) => e.stopPropagation()}
+          >
+
+            <button
+              className="visitor-modal-close"
+              onClick={() => setSelectedDeveloper(null)}
+            >
+              ×
+            </button>
+
+            <span className="visitor-eyebrow">
+              PUBLIC DEVELOPER PROFILE
+            </span>
+
+            <div className="visitor-modal-header">
+
+              <div className="visitor-developer-avatar modal-avatar">
+                {selectedDeveloper.initials}
+              </div>
+
+              <div>
+                <h1>{selectedDeveloper.title}</h1>
+                <p>{selectedDeveloper.name}</p>
+              </div>
+
+            </div>
+
+            <div className="visitor-modal-meta">
+
+              <span>⌖ {selectedDeveloper.location}</span>
+
+              <span>
+                {selectedDeveloper.availability}
+              </span>
+
+            </div>
+
+            <hr />
+
+            <h2>Public introduction</h2>
+
+            <p className="visitor-modal-description">
+              {selectedDeveloper.bio}
+            </p>
+
+            <h2>Technical skills</h2>
+
+            <div className="visitor-job-skills">
+
+              {selectedDeveloper.skills.map((skill) => (
+                <span key={skill}>{skill}</span>
+              ))}
+
+            </div>
+
+            {/* LOCKED INFORMATION */}
+            <div className="visitor-locked-profile">
+
+              <div className="visitor-lock-icon">
+                ◈
+              </div>
+
+              <h2>Full profile access</h2>
+
+              <p>
+                The complete CV, detailed experience,
+                contact information and additional profile
+                information are available to registered users.
+              </p>
+
+              <button
+                className="visitor-apply-button"
+                onClick={handleFullProfile}
+              >
+                Access full profile →
+              </button>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      )}
+
+    </div>
+  );
+}
+
+export default Visitor;

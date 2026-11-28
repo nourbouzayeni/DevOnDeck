@@ -4,6 +4,9 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import Signup from "./pages/login/Signup";
 import SignIn from "./pages/login/Signin";
 import { Dashboard } from "./pages/profiles/Dashboards";
+import Visitor from "./pages/visitor/Visitor.jsx";
+import AuthChoice from "./pages/visitor/AuthChoice";
+
 
 function App() {
   return (
@@ -16,6 +19,9 @@ function App() {
         <Route path="/developer-dashboard/developers/:id?" element={<Dashboard role="DEVELOPER" />} />
         <Route path="/recruiter-dashboard" element={<Dashboard role="RECRUITER" />} />
         <Route path="/recruiter-dashboard/developers/:id" element={<Dashboard role="RECRUITER" />} />
+        <Route path="/" element={<Visitor />} />
+        <Route path="/visitor" element={<Visitor />} />
+        <Route path="/auth-choice" element={<AuthChoice />} />
       </Routes>
     </BrowserRouter>
   );
