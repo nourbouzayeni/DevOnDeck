@@ -11,10 +11,10 @@ import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import java.util.List;
 @Configuration
-public class SecurityConfig 
+public class SecurityConfig
 {
         @Bean
-        public PasswordEncoder passwordEncoder() 
+        public PasswordEncoder passwordEncoder()
         {
                 return new BCryptPasswordEncoder();
         }
@@ -29,17 +29,43 @@ public class SecurityConfig
                         (request, response, exception) -> response.sendError(401)))
                 .logout(logout -> logout.logoutUrl("/api/auth/logout")
                         .logoutSuccessHandler((request, response, auth) -> response.setStatus(204)))
-                .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/auth/signin", "/api/auth/csrf", "/api/auth/register/**").permitAll()
-                        .requestMatchers("/api/profiles/me").hasRole("DEVELOPER")
-                        .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/profiles", "/api/profiles/*").hasAnyRole("DEVELOPER", "RECRUITER")
-                        .requestMatchers("/api/workspace", "/api/workspace/**").hasRole("DEVELOPER")
-                        .anyRequest().authenticated()
-                );
+
+.authorizeHttpRequests(auth -> auth
+    // Authentification et inscription publiques
+    .requestMatchers(
+        "/api/auth/signin",
+        "/api/auth/csrf",
+        "/api/auth/register/**"
+    ).permitAll()
+
+    // Consultation publique des profils développeurs
+    .requestMatchers(
+        org.springframework.http.HttpMethod.GET,
+        "/api/developers"
+    ).permitAll()
+
+    // Routes privées des profils
+    .requestMatchers("/api/profiles/me").hasRole("DEVELOPER")
+    .requestMatchers(
+        org.springframework.http.HttpMethod.GET,
+        "/api/profiles",
+        "/api/profiles/*"
+    ).hasAnyRole("DEVELOPER", "RECRUITER")
+
+    // Espace développeur privé
+    .requestMatchers(
+        "/api/workspace",
+        "/api/workspace/**"
+    ).hasRole("DEVELOPER")
+
+    // Toutes les autres routes restent protégées
+    .anyRequest().authenticated()
+);
+
                 return http.build();
         }
         @Bean
-        public CorsConfigurationSource corsConfigurationSource() 
+        public CorsConfigurationSource corsConfigurationSource()
         {
                 CorsConfiguration configuration = new CorsConfiguration();
                 configuration.setAllowedOrigins(List.of(

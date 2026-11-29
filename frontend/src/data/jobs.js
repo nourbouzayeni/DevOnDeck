@@ -1,85 +1,29 @@
 
-const jobs = [
-  {
-    id: 1,
-    title: "Frontend Developer",
-    company: "TechNova",
-    location: "Tunis, Tunisia",
-    type: "Full time",
-    level: "Junior",
-    skills: ["React", "JavaScript", "CSS"],
-    description: "We are looking for a frontend developer to create modern web interfaces.",
-    missions: [
-      "Develop interfaces with React",
-      "Work with the design team",
-      "Improve application performance"
-    ],
-    requirements: [
-      "Knowledge of JavaScript",
-      "Knowledge of React",
-      "HTML and CSS"
-    ]
-  },
-  {
-    id: 2,
-    title: "Backend Developer",
-    company: "Digital Solutions",
-    location: "Remote",
-    type: "Full time",
-    level: "Junior",
-    skills: ["Java", "Spring Boot", "PostgreSQL"],
-    description: "Join our team to develop reliable backend applications.",
-    missions: [
-      "Develop REST APIs",
-      "Create backend services",
-      "Work with databases"
-    ],
-    requirements: [
-      "Knowledge of Java",
-      "Basic Spring Boot knowledge",
-      "SQL knowledge"
-    ]
-  },
-  {
-    id: 3,
-    title: "Full Stack Developer Intern",
-    company: "InnovTech",
-    location: "Sousse, Tunisia",
-    type: "Internship",
-     level: "Intern",
-    skills: ["React", "Java", "SQL"],
-    description: "Join our development team for a full stack internship.",
-    missions: [
-      "Develop web applications",
-      "Connect frontend and backend",
-      "Participate in team projects"
-    ],
-    requirements: [
-      "Basic React knowledge",
-      "Basic Java knowledge",
-      "Motivation"
-    ]
-  },
-  {
-    id: 4,
-    title: "Data Analyst",
-    company: "DataVision",
-    location: "Tunis, Tunisia",
-    type: "Full time",
-    level: "Junior",
-    skills: ["Python", "SQL", "Power BI"],
-    description: "Analyze data and create useful business reports.",
-    missions: [
-      "Analyze datasets",
-      "Create dashboards",
-      "Identify business trends"
-    ],
-    requirements: [
-      "Python knowledge",
-      "SQL knowledge",
-      "Data visualization"
-    ]
-  }
-];
+const API_URL = "http://localhost:8080/api/jobs";
 
-export default jobs;
+export async function getJobs() {
+  const response = await fetch(API_URL);
+
+  if (!response.ok) {
+    throw new Error("Impossible de récupérer les offres.");
+  }
+
+  const jobs = await response.json();
+
+  return jobs.map((job) => ({
+    id: job.id,
+    title: job.title,
+    company: job.companyName || "Entreprise non renseignée",
+    location: job.location || "Non renseignée",
+    type: job.contractType || "Non renseigné",
+    level: "Non renseigné",
+    workMode: job.workMode || "Non renseigné",
+    skills: job.requiredSkills
+      ? job.requiredSkills.split(",").map((skill) => skill.trim())
+      : [],
+    description: job.description || "",
+    missions: [],
+    requirements: []
+  }));
+}
+

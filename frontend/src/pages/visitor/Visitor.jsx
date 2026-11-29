@@ -1,8 +1,10 @@
+
 import { useNavigate } from "react-router-dom";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import "./Visitor.css";
-import jobs from "../../data/jobs";
-import developers from "../../data/developers";
+import { getJobs } from "../../data/jobs";
+import { getDevelopers } from "../../data/developers";
+
 
 
 function Visitor() {
@@ -11,7 +13,60 @@ function Visitor() {
   const [searchDevelopers, setSearchDevelopers] = useState("");
   const [selectedJob, setSelectedJob] = useState(null);
   const [selectedDeveloper, setSelectedDeveloper] = useState(null);
+  const [jobs, setJobs] = useState([]);
+  const [loadingJobs, setLoadingJobs] = useState(true);
+  const [jobsError, setJobsError] = useState("");
+
+  // Développeurs récupérés depuis PostgreSQL
+  const [developers, setDevelopers] = useState([]);
+  const [loadingDevelopers, setLoadingDevelopers] = useState(true);
+  const [developersError, setDevelopersError] = useState("");
+
   const [activeSection, setActiveSection] = useState("Overview");
+
+// Charger les développeurs depuis Spring Boot
+useEffect(() => {
+  const loadDevelopers = async () => {
+    try {
+      setLoadingDevelopers(true);
+      setDevelopersError("");
+
+      const data = await getDevelopers();
+      setDevelopers(data);
+
+    } catch (error) {
+      console.error("Erreur chargement développeurs :", error);
+      setDevelopersError("Impossible de charger les développeurs.");
+
+    } finally {
+      setLoadingDevelopers(false);
+    }
+  };
+
+  loadDevelopers();
+}, []);
+
+
+useEffect(() => {
+  const loadJobs = async () => {
+    try {
+      setLoadingJobs(true);
+      setJobsError("");
+
+      const data = await getJobs();
+      setJobs(data);
+
+    } catch (error) {
+      console.error("Erreur chargement des offres :", error);
+      setJobsError("Impossible de charger les offres.");
+
+    } finally {
+      setLoadingJobs(false);
+    }
+  };
+
+  loadJobs();
+}, []);
 
 
 
@@ -342,74 +397,84 @@ const handleApply = () => {
 
           </div>
 
-          <div className="visitor-job-grid">
 
-            {filteredJobs.length > 0 ? (
+<div className="visitor-job-grid">
 
-              filteredJobs.map((job) => (
+  {loadingJobs ? (
 
-                <article
-                  className="visitor-job-card"
-                  key={job.id}
-                >
+    <p>Loading job offers...</p>
 
-                  <div className="visitor-job-header">
+  ) : jobsError ? (
 
-                    <div className="visitor-company-avatar">
-                      {job.company.charAt(0)}
-                    </div>
+    <div className="visitor-no-jobs">
+      <h3>Unable to load jobs</h3>
+      <p>{jobsError}</p>
+    </div>
 
-                    <div className="visitor-job-title">
+  ) : filteredJobs.length > 0 ? (
 
-                      <h3>{job.title}</h3>
+    filteredJobs.map((job) => (
 
-                      <span>{job.company}</span>
+      <article
+        className="visitor-job-card"
+        key={job.id}
+      >
 
-                    </div>
+        <div className="visitor-job-header">
 
-                    <span className="visitor-job-type">
-                      {job.type}
-                    </span>
-
-                  </div>
-
-                  <p className="visitor-job-description">
-                    {job.description}
-                  </p>
-
-                  <div className="visitor-job-location">
-                    ⌖ {job.location}
-                  </div>
-
-                  <div className="visitor-job-skills">
-
-                    {job.skills.map((skill) => (
-                      <span key={skill}>{skill}</span>
-                    ))}
-
-                  </div>
-
-                  <button
-                    className="visitor-view-offer"
-                    onClick={() => setSelectedJob(job)}
-                  >
-                    View offer →
-                  </button>
-
-                </article>
-
-              ))
-
-            ) : (
-
-              <div className="visitor-no-jobs">
-                <h3>No jobs found</h3>
-                <p>Try another search.</p>
-              </div>
-
-            )}
-
+          <div className="visitor-company-avatar">
+            {job.company.charAt(0)}
           </div>
+
+          <div className="visitor-job-title">
+            <h3>{job.title}</h3>
+            <span>{job.company}</span>
+          </div>
+
+          <span className="visitor-job-type">
+            {job.type}
+          </span>
+
+        </div>
+
+        <p className="visitor-job-description">
+          {job.description}
+        </p>
+
+        <div className="visitor-job-location">
+          ⌖ {job.location}
+        </div>
+
+        <div className="visitor-job-skills">
+
+          {job.skills.map((skill) => (
+            <span key={skill}>{skill}</span>
+          ))}
+
+        </div>
+
+        <button
+          className="visitor-view-offer"
+          onClick={() => setSelectedJob(job)}
+        >
+          View offer →
+        </button>
+
+      </article>
+
+    ))
+
+  ) : (
+
+    <div className="visitor-no-jobs">
+      <h3>No jobs found</h3>
+      <p>Try another search.</p>
+    </div>
+
+  )}
+
+</div>
+
 
         </section>
 
@@ -456,74 +521,85 @@ const handleApply = () => {
 
           </div>
 
-          <div className="visitor-developer-grid">
 
-            {filteredDevelopers.length > 0 ? (
+<div className="visitor-developer-grid">
 
-              filteredDevelopers.map((developer) => (
+  {loadingDevelopers ? (
 
-                <article
-                  className="visitor-developer-card"
-                  key={developer.id}
-                >
+    <div className="visitor-no-jobs">
+      <h3>Loading developers...</h3>
+      <p>Please wait while we retrieve the profiles.</p>
+    </div>
 
-                  <div className="visitor-developer-header">
+  ) : developersError ? (
 
-                    <div className="visitor-developer-avatar">
-                      {developer.initials}
-                    </div>
+    <div className="visitor-no-jobs">
+      <h3>Unable to load developers</h3>
+      <p>{developersError}</p>
+      <button onClick={() => window.location.reload()}>
+        Try again
+      </button>
+    </div>
 
-                    <span className="visitor-availability">
-                      {developer.availability}
-                    </span>
+  ) : filteredDevelopers.length > 0 ? (
 
-                  </div>
+    filteredDevelopers.map((developer) => (
 
-                  <h3>{developer.title}</h3>
-
-                  <p className="visitor-developer-name">
-                    {developer.name}
-                  </p>
-
-                  <p className="visitor-developer-location">
-                    ⌖ {developer.location}
-                  </p>
-
-                  <p className="visitor-developer-bio">
-                    {developer.bio}
-                  </p>
-
-                  <div className="visitor-job-skills">
-
-                    {developer.skills.map((skill) => (
-                      <span key={skill}>{skill}</span>
-                    ))}
-
-                  </div>
-
-                  <button
-                    className="visitor-view-profile"
-                    onClick={() => setSelectedDeveloper(developer)}
-                  >
-                    View profile →
-                  </button>
-
-                </article>
-
-              ))
-
-            ) : (
-
-              <div className="visitor-no-jobs">
-                <h3>No developers found</h3>
-                <p>Try searching for another skill.</p>
-              </div>
-
-            )}
-
+      <article
+        className="visitor-developer-card"
+        key={developer.id}
+      >
+        <div className="visitor-developer-header">
+          <div className="visitor-developer-avatar">
+            {developer.initials}
           </div>
 
-        </section>
+          <span className="visitor-availability">
+            {developer.availability}
+          </span>
+        </div>
+
+        <h3>{developer.title}</h3>
+
+        <p className="visitor-developer-name">
+          {developer.name}
+        </p>
+
+        <p className="visitor-developer-location">
+          ⌖ {developer.location}
+        </p>
+
+        <p className="visitor-developer-bio">
+          {developer.bio}
+        </p>
+
+        <div className="visitor-job-skills">
+          {developer.skills.map((skill) => (
+            <span key={skill}>{skill}</span>
+          ))}
+        </div>
+
+        <button
+          className="visitor-view-profile"
+          onClick={() => setSelectedDeveloper(developer)}
+        >
+          View profile →
+        </button>
+      </article>
+
+    ))
+
+  ) : (
+
+    <div className="visitor-no-jobs">
+      <h3>No developers found</h3>
+      <p>Try searching for another skill.</p>
+    </div>
+
+  )}
+
+</div>
+</section>
 
         {/* DEVELOPERS PROMO */}
         <section

@@ -1,34 +1,29 @@
-const developers = [
-  {
-    id: 1,
-    name: "Ahmed Ben Ali",
-    initials: "AB",
-    title: "Frontend Developer",
-    location: "Tunis",
-    availability: "Available",
-    bio: "Passionate about frontend development.",
-    skills: ["React", "JavaScript", "CSS"]
-  },
-  {
-    id: 2,
-    name: "Sara Trabelsi",
-    initials: "ST",
-    title: "Backend Developer",
-    location: "Bizerte",
-    availability: "Available",
-    bio: "Interested in backend development and databases.",
-    skills: ["Java", "Spring Boot", "PostgreSQL"]
-  },
-  {
-    id: 3,
-    name: "Youssef Mansour",
-    initials: "YM",
-    title: "Full Stack Developer",
-    location: "Tunis",
-    availability: "Open to opportunities",
-    bio: "Enjoys building web applications.",
-    skills: ["React", "Node.js", "MongoDB"]
-  }
-];
 
-export default developers;
+const API_URL = "http://localhost:8080/api/developers";
+
+// Récupérer les développeurs depuis la base de données
+export async function getDevelopers() {
+  const response = await fetch(API_URL);
+
+  if (!response.ok) {
+    throw new Error("Impossible de récupérer les développeurs.");
+  }
+
+  const developers = await response.json();
+
+  // Adapter les données reçues au format utilisé par les cartes React
+  return developers.map((developer) => ({
+    id: developer.id,
+    name: `${developer.firstName || ""} ${developer.lastName || ""}`.trim(),
+    initials: `${developer.firstName?.[0] || ""}${developer.lastName?.[0] || ""}`.toUpperCase(),
+    title: developer.experience || "Developer",
+    location: developer.location || "Non renseigné",
+    availability: "Available",
+    bio: developer.biography || "",
+    skills: [
+      ...(developer.skills ? developer.skills.split(",").map(skill => skill.trim()) : []),
+      ...(developer.featuredLanguages || []),
+      ...(developer.frameworks || [])
+    ]
+  }));
+}
