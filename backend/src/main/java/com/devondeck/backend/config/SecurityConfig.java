@@ -1,4 +1,5 @@
 package com.devondeck.backend.config;
+
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.Customizer;
@@ -10,39 +11,42 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import java.util.List;
+
 @Configuration
-public class SecurityConfig 
+public class SecurityConfig
 {
         @Bean
-        public PasswordEncoder passwordEncoder() 
+        public PasswordEncoder passwordEncoder()
         {
                 return new BCryptPasswordEncoder();
         }
+
         @Bean
         public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception
         {
                 http
-                .cors(Customizer.withDefaults())
-                .csrf(csrf -> csrf.disable())
-                .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/auth/**").permitAll()
-                        .anyRequest().authenticated()
-                );
+                        .cors(Customizer.withDefaults())
+                        .csrf(csrf -> csrf.disable())
+                        .authorizeHttpRequests(auth -> auth
+                                .requestMatchers("/api/auth/**").permitAll()
+                                .requestMatchers("/api/offers/**").permitAll() // TEMPORAIRE jusqu'à DEV-3
+                                .anyRequest().authenticated()
+                        );
                 return http.build();
         }
+
         @Bean
-        public CorsConfigurationSource corsConfigurationSource() 
+        public CorsConfigurationSource corsConfigurationSource()
         {
                 CorsConfiguration configuration = new CorsConfiguration();
                 configuration.setAllowedOrigins(List.of(
-                "http://localhost:5173",
-                "http://localhost:3000"));
+                        "http://localhost:5173",
+                        "http://localhost:3000"));
                 configuration.setAllowedMethods(List.of(
-                "GET", "POST", "PUT", "DELETE", "OPTIONS"));
+                        "GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
                 configuration.setAllowedHeaders(List.of("*"));
-                UrlBasedCorsConfigurationSource source=new UrlBasedCorsConfigurationSource();
+                UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
                 source.registerCorsConfiguration("/**", configuration);
                 return source;
         }
 }
-

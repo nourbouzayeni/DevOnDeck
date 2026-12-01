@@ -1,9 +1,9 @@
 package com.devondeck.backend.controller;
 
-import com.devondeck.offers.dto.JobOfferRequest;
-import com.devondeck.offers.dto.JobOfferResponse;
-import com.devondeck.offers.model.OfferStatus;
-import com.devondeck.offers.service.JobOfferService;
+import com.devondeck.backend.dto.JobOfferRequest;
+import com.devondeck.backend.dto.JobOfferResponse;
+import com.devondeck.backend.model.OfferStatus;
+import com.devondeck.backend.service.JobOfferService;
 import jakarta.validation.Valid;
 import java.util.List;
 import org.springframework.http.HttpStatus;
@@ -19,8 +19,6 @@ public class JobOfferController {
         this.service = service;
     }
 
-    // TODO (après DEV-3) : remplacer l'en-tête X-Recruiter-Id par l'identifiant
-    // extrait du JWT + @PreAuthorize("hasRole('RECRUITER')") sur les méthodes d'écriture.
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)

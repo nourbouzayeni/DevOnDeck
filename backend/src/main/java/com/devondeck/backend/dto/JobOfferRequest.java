@@ -1,7 +1,7 @@
 package com.devondeck.backend.dto;
 
-import com.devondeck.offers.model.ContractType;
-import com.devondeck.offers.model.OfferStatus;
+import com.devondeck.backend.model.ContractType;
+import com.devondeck.backend.model.OfferStatus;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
@@ -17,5 +17,5 @@ public record JobOfferRequest(
         @NotNull ContractType contractType,
         @NotEmpty List<@NotBlank String> requiredSkills,
         LocalDate deadline,
-        OfferStatus status // DRAFT ou PUBLISHED ; PUBLISHED par défaut si absent
+        OfferStatus status
 ) {}

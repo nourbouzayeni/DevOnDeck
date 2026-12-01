@@ -1,12 +1,12 @@
 package com.devondeck.backend.service;
 
-import com.devondeck.offers.dto.JobOfferRequest;
-import com.devondeck.offers.dto.JobOfferResponse;
-import com.devondeck.offers.exception.ForbiddenException;
-import com.devondeck.offers.exception.NotFoundException;
-import com.devondeck.offers.model.JobOffer;
-import com.devondeck.offers.model.OfferStatus;
-import com.devondeck.offers.repository.JobOfferRepository;
+import com.devondeck.backend.dto.JobOfferRequest;
+import com.devondeck.backend.dto.JobOfferResponse;
+import com.devondeck.backend.exception.ForbiddenException;
+import com.devondeck.backend.exception.NotFoundException;
+import com.devondeck.backend.model.JobOffer;
+import com.devondeck.backend.model.OfferStatus;
+import com.devondeck.backend.repository.JobOfferRepository;
 import java.util.ArrayList;
 import java.util.List;
 import org.springframework.stereotype.Service;

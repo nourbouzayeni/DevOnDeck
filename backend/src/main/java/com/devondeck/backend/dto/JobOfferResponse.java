@@ -1,8 +1,8 @@
 package com.devondeck.backend.dto;
 
-import com.devondeck.offers.model.ContractType;
-import com.devondeck.offers.model.JobOffer;
-import com.devondeck.offers.model.OfferStatus;
+import com.devondeck.backend.model.ContractType;
+import com.devondeck.backend.model.JobOffer;
+import com.devondeck.backend.model.OfferStatus;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
