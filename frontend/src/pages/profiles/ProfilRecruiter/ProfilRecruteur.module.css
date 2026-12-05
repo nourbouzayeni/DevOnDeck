@@ -1,0 +1,73 @@
+.container {
+    padding: 20px 0;
+    max-width: 720px;
+}
+
+.title {
+    margin-bottom: 20px;
+}
+
+.carte {
+    background-color: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.10);
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.entreprise {
+    color: #432F2E;
+    font-size: 24px;
+    margin: 0;
+}
+
+.ligne {
+    display: grid;
+    grid-template-columns: 140px 1fr;
+    gap: 10px;
+    align-items: start;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 10px;
+}
+
+.ligne span {
+    color: #6b5b59;
+}
+
+.ligne p {
+    margin: 0;
+    white-space: pre-line;
+    line-height: 1.6;
+}
+
+.erreur {
+    background-color: #fdecea;
+    color: #d62828;
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-bottom: 14px;
+}
+
+.succes {
+    background-color: #e8f6ee;
+    color: #1b7f4b;
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-bottom: 14px;
+}
+
+/* DEV-26 : mobile, chaque information passe sur 2 lignes (titre puis valeur) */
+@media (max-width: 768px) {
+    .carte {
+        padding: 16px;
+    }
+    .ligne {
+        grid-template-columns: 1fr;
+        gap: 2px;
+    }
+    .carte button {
+        min-height: 44px;
+    }
+}
