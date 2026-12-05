@@ -6,6 +6,7 @@ import ProfileEditor from "./ProfileEditor";
 import "./profiles.css";
 import DeveloperOverview from "./DeveloperOverview";
 import DeveloperWorkspace from "./DeveloperWorkspace";
+import ProfilRecruteur from "./ProfilRecruiter/ProfilRecruteur";
 
 function useResource(path, allowMissing = false) {
   const [state, setState] = useState({});
@@ -26,6 +27,7 @@ export function Dashboard({ role }) {
   const [session] = useResource("/auth/me");
   const [error, setError] = useState("");
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   if (!session.data) return <Feedback state={session} />;
   const user = session.data;
   const developer = user.role === "DEVELOPER";
@@ -40,11 +42,11 @@ export function Dashboard({ role }) {
     <aside className="profile-sidebar"><strong>Dev<i>On</i>Deck.</strong>
       <span>{developer ? "Developer workspace" : "Recruiter workspace"}</span>
       <Link to={home}>{developer ? "My dashboard" : "Developer directory"}</Link>
+      <Link to="/recruiter-dashboard/profile">Company profile</Link>
     </aside>
     <main><header className="profile-top"><span>{developer ? "My workspace" : "Talent search"}</span><button onClick={logout}>Sign out</button></header>
       <div className="profile-content">{error && <p role="alert">{error}</p>}
-        <DeveloperDirectory base="/recruiter-dashboard" /></div>
-    </main></div>;
+{pathname.endsWith("/profile") ? <ProfilRecruteur /> : <DeveloperDirectory base="/recruiter-dashboard" />}</div>    </main></div>;
 }
 
 const groups = [["featuredLanguages", "Featured languages"], ["otherLanguages", "Other languages"], ["frameworks", "Frameworks"], ["libraries", "Libraries"]];
