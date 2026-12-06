@@ -30,13 +30,17 @@ public class RecruiterProfileController {
             @NotBlank @Size(max = 100) String lastName,
             @Size(max = 30) String phone,
             @NotBlank @Size(max = 255) String companyName,
+            @NotBlank @Size(max = 255) String companyName,
+            @Size(max = 255) String domain,
+            @Size(max = 255) String location,
             @Pattern(regexp = "^$|^https?://.+", message = "Website must start with http:// or https://")
             @Size(max = 255) String website,
             @Size(max = 2000) String description) {}
 
     // Données renvoyées au frontend (l'e-mail est en lecture seule)
-    public record ProfileView(String firstName, String lastName, String email, String phone,
-                              String companyName, String website, String description) {}
+       public record ProfileView(String firstName, String lastName, String email, String phone,
+                              String companyName, String domain, String location,
+                              String website, String description) {}
 
     // Le recruteur correspondant à l'utilisateur connecté
     private Recruiter current(Principal principal) {
@@ -46,10 +50,9 @@ public class RecruiterProfileController {
 
     private ProfileView view(Recruiter r) {
         var u = r.getUser();
-        return new ProfileView(u.getFirstName(), u.getLastName(), u.getEmail(), u.getPhone(),
-                r.getCompanyName(), r.getWebsite(), r.getDescription());
-    }
-
+              return new ProfileView(u.getFirstName(), u.getLastName(), u.getEmail(), u.getPhone(),
+                r.getCompanyName(), r.getDomain(), r.getLocation(),
+                r.getWebsite(), r.getDescription());
     // Consulter mon profil
     @GetMapping
     public ProfileView mine(Principal principal) {
@@ -66,6 +69,8 @@ public class RecruiterProfileController {
         user.setLastName(body.lastName().trim());
         user.setPhone(body.phone());
         recruiter.setCompanyName(body.companyName().trim());
+        recruiter.setDomain(body.domain());
+        recruiter.setLocation(body.location());
         recruiter.setWebsite(body.website());
         recruiter.setDescription(body.description());
         return view(recruiters.save(recruiter));

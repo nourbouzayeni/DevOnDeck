@@ -54,6 +54,8 @@ public class SecurityConfig
      .requestMatchers("/api/recruiter/profile").hasRole("RECRUITER")
     // DEV-6 : candidatures du développeur
     .requestMatchers("/api/applications", "/api/applications/**").hasRole("DEVELOPER")
+    // Espace administrateur : gestion des réclamations
+    .requestMatchers("/api/admin/**").hasRole("ADMIN")
     // Espace développeur privé
     .requestMatchers(
         "/api/workspace",
