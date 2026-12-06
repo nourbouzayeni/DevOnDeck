@@ -52,7 +52,8 @@ public class SecurityConfig
         "/api/profiles/*"
     ).hasAnyRole("DEVELOPER", "RECRUITER")
      .requestMatchers("/api/recruiter/profile").hasRole("RECRUITER")
-
+    // DEV-6 : candidatures du développeur
+    .requestMatchers("/api/applications", "/api/applications/**").hasRole("DEVELOPER")
     // Espace développeur privé
     .requestMatchers(
         "/api/workspace",
