@@ -55,9 +55,14 @@ function SignIn() {
         navigate("/developer-dashboard");
       } else if (data.role === "RECRUITER") {
         navigate("/recruiter-dashboard");
+              } else if (data.role === "RECRUITER") {
+        navigate("/recruiter-dashboard");
+      } else if (data.role === "ADMIN") {
+        navigate("/admin-dashboard");
       } else {
         navigate("/");
       }
+      
 
     } catch (error) {
       setMessage(error.message);

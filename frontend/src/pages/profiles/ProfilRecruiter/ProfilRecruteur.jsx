@@ -56,6 +56,14 @@ function ProfilRecruteur() {
             <strong>{profil.phone || "Non renseigné"}</strong>
           </div>
           <div className={styles.ligne}>
+          <div className={styles.ligne}>
+            <span>Domaine</span>
+            <strong>{profil.domain || "Non renseigné"}</strong>
+          </div>
+          <div className={styles.ligne}>
+            <span>Localisation</span>
+            <strong>{profil.location || "Non renseignée"}</strong>
+          </div>
             <span>Site web</span>
             {profil.website
               ? <a href={profil.website} target="_blank" rel="noreferrer">{profil.website}</a>

@@ -1,0 +1,72 @@
+.page {
+    min-height: 100vh;
+    background-color: #f7f5f0;
+}
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 24px;
+    background-color: white;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+
+.container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 24px 20px;
+}
+
+.title {
+    margin-bottom: 20px;
+}
+
+.filtres {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.actif {
+    background-color: #432F2E;
+    color: white;
+}
+
+.reclamations {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 20px;
+    align-items: start;
+}
+
+.erreur {
+    background-color: #fdecea;
+    color: #d62828;
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-bottom: 14px;
+}
+
+.succes {
+    background-color: #e8f6ee;
+    color: #1b7f4b;
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-bottom: 14px;
+}
+
+/* Mobile : une seule colonne, boutons faciles à toucher */
+@media (max-width: 768px) {
+    .container {
+        padding: 16px;
+    }
+    .reclamations {
+        grid-template-columns: 1fr;
+    }
+    .filtres button,
+    .reclamations button {
+        min-height: 44px;
+    }
+}

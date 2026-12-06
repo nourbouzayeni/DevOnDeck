@@ -6,6 +6,8 @@ function FormulaireProfil(props) {
   const [nom, setNom] = useState(props.profil.lastName || "");
   const [telephone, setTelephone] = useState(props.profil.phone || "");
   const [entreprise, setEntreprise] = useState(props.profil.companyName || "");
+  const [domaine, setDomaine] = useState(props.profil.domain || "");
+  const [localisation, setLocalisation] = useState(props.profil.location || "");
   const [siteWeb, setSiteWeb] = useState(props.profil.website || "");
   const [description, setDescription] = useState(props.profil.description || "");
   const [erreurs, setErreurs] = useState({});
@@ -55,6 +57,8 @@ function FormulaireProfil(props) {
       lastName: nom,
       phone: telephone.trim(),
       companyName: entreprise,
+      domain: domaine.trim(),
+      location: localisation.trim(),
       website: siteWeb.trim(),
       description: description,
     });
@@ -108,7 +112,25 @@ function FormulaireProfil(props) {
           />
           {erreurs.entreprise && <span className={styles.errorMessage}>{erreurs.entreprise}</span>}
         </div>
+                <div className={styles.formGroup}>
+          <label>Domaine d'activité : </label>
+          <input
+            type="text"
+            placeholder="Ex : Développement web, Data, Cybersécurité"
+            value={domaine}
+            onChange={(e) => setDomaine(e.target.value)}
+          />
+        </div>
 
+        <div className={styles.formGroup}>
+          <label>Localisation : </label>
+          <input
+            type="text"
+            placeholder="Ex : Tunis, Tunisie"
+            value={localisation}
+            onChange={(e) => setLocalisation(e.target.value)}
+          />
+        </div>
         <div className={styles.formGroup}>
           <label>Site web : </label>
           <input

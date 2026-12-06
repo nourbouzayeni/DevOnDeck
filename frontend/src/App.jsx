@@ -6,6 +6,8 @@ import SignIn from "./pages/login/Signin";
 import { Dashboard } from "./pages/profiles/Dashboards";
 import Visitor from "./pages/visitor/Visitor.jsx";
 import AuthChoice from "./pages/visitor/AuthChoice";
+import GererReclamations from "./pages/Reclamations/GererReclamations/GererReclamations";
+
 
 
 function App() {
@@ -23,6 +25,7 @@ function App() {
         <Route path="/" element={<Visitor />} />
         <Route path="/visitor" element={<Visitor />} />
         <Route path="/auth-choice" element={<AuthChoice />} />
+        <Route path="/admin-dashboard" element={<GererReclamations />} />
       </Routes>
     </BrowserRouter>
   );

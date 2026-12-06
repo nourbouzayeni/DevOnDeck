@@ -1,0 +1,54 @@
+.reclamation {
+    background-color: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.10);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.entete {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.sujet {
+    color: #432F2E;
+    font-size: 20px;
+    margin: 0;
+}
+
+.auteur {
+    font-weight: bold;
+    margin: 0;
+}
+
+.date {
+    color: #6b5b59;
+    margin: 0;
+}
+
+.badge {
+    border-radius: 999px;
+    padding: 3px 12px;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.EN_ATTENTE {
+    background-color: #FEEFB8;
+    color: #7a5a00;
+}
+
+.EN_COURS {
+    background-color: #dbe8ff;
+    color: #1d4ed8;
+}
+
+.RESOLUE {
+    background-color: #e8f6ee;
+    color: #1b7f4b;
+}
