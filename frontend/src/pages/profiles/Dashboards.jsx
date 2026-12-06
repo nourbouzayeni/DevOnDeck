@@ -7,7 +7,7 @@ import "./profiles.css";
 import DeveloperOverview from "./DeveloperOverview";
 import DeveloperWorkspace from "./DeveloperWorkspace";
 import ProfilRecruteur from "./ProfilRecruiter/ProfilRecruteur";
-
+import Postuler from "../Offres/Postuler/Postuler";
 function useResource(path, allowMissing = false) {
   const [state, setState] = useState({});
   useEffect(() => {
@@ -111,8 +111,7 @@ function DeveloperHome({ user, logout, sessionError }) {
   return <DeveloperWorkspace user={user} page={page} go={go} edit={edit} logout={logout}>
     {sessionError && <p role="alert">{sessionError}</p>}
     {message && <p role="status">{message}</p>}
-    {page === "Developers" ? <DeveloperDirectory base="/developer-dashboard/developers" /> : page === "My CV" ? <CvPage /> : page === "My profile" ? <>
-      {editing ? <ProfileEditor profile={p} onSave={save} busy={busy} onCancel={() => setEditing(false)} /> : <>
+    {page === "Developers" ? <DeveloperDirectory base="/developer-dashboard/developers" /> : page === "Jobs" || page === "Applications" ? <Postuler /> : page === "My CV" ? <CvPage /> : page === "My profile" ? <>      {editing ? <ProfileEditor profile={p} onSave={save} busy={busy} onCancel={() => setEditing(false)} /> : <>
         {p && <Details profile={p} />}
         <div className="profile-controls"><button onClick={edit}>{p ? "Edit profile" : "Create profile"}</button>
           {p && <button disabled={busy} onClick={remove}>Delete profile</button>}</div>

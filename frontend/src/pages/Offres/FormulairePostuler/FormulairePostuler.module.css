@@ -1,0 +1,79 @@
+.overlay {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0,0,0,0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 1000;
+}
+
+.popup {
+    background-color: white;
+    border-radius: 12px;
+    padding: 24px;
+    width: 100%;
+    max-width: 560px;
+    max-height: 90vh;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.formGroup {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.formGroup textarea {
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 7px;
+    font: inherit;
+}
+
+.inputError {
+    border-color: #d62828 !important;
+}
+
+.errorMessage {
+    color: #d62828;
+    font-size: 14px;
+}
+
+.note {
+    font-size: 14px;
+    color: #6b5b59;
+}
+
+.buttons {
+    display: flex;
+    gap: 10px;
+}
+
+.submitButton {
+    background-color: #432F2E;
+    color: white;
+}
+
+.resetButton {
+    background-color: transparent;
+    color: #432F2E;
+}
+
+/* Mobile (DEV-24) : popup quasi plein écran, boutons empilés */
+@media (max-width: 768px) {
+    .popup {
+        padding: 16px;
+        max-height: 100vh;
+    }
+    .buttons {
+        flex-direction: column;
+    }
+    .buttons button {
+        min-height: 44px;
+    }
+}

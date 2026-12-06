@@ -1,0 +1,50 @@
+.offre {
+    background-color: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.10);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.titre {
+    color: #432F2E;
+    font-size: 22px;
+    margin: 0;
+}
+
+.entreprise {
+    font-weight: bold;
+    margin: 0;
+}
+
+.infos {
+    color: #6b5b59;
+    margin: 0;
+}
+
+.competences {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.competences span {
+    background-color: #FEEFB8;
+    border-radius: 8px;
+    padding: 3px 10px;
+    font-size: 14px;
+}
+
+.description {
+    line-height: 1.6;
+    white-space: pre-line;
+    margin: 0;
+}
+
+.actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
