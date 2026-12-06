@@ -31,6 +31,7 @@ public class SecurityConfig
                         .logoutSuccessHandler((request, response, auth) -> response.setStatus(204)))
 
 .authorizeHttpRequests(auth -> auth
+    .dispatcherTypeMatchers(jakarta.servlet.DispatcherType.ERROR).permitAll()
     // Authentification et inscription publiques
     .requestMatchers(
         "/api/auth/signin",
@@ -74,6 +75,7 @@ public class SecurityConfig
                 CorsConfiguration configuration = new CorsConfiguration();
                 configuration.setAllowedOrigins(List.of(
                 "http://localhost:5173",
+                "http://localhost:5174",
                 "http://localhost:3000"));
                 configuration.setAllowedMethods(List.of(
                 "GET", "POST", "PUT", "DELETE", "OPTIONS"));

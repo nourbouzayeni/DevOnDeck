@@ -30,7 +30,6 @@ public class RecruiterProfileController {
             @NotBlank @Size(max = 100) String lastName,
             @Size(max = 30) String phone,
             @NotBlank @Size(max = 255) String companyName,
-            @NotBlank @Size(max = 255) String companyName,
             @Size(max = 255) String domain,
             @Size(max = 255) String location,
             @Pattern(regexp = "^$|^https?://.+", message = "Website must start with http:// or https://")
@@ -38,7 +37,7 @@ public class RecruiterProfileController {
             @Size(max = 2000) String description) {}
 
     // Données renvoyées au frontend (l'e-mail est en lecture seule)
-       public record ProfileView(String firstName, String lastName, String email, String phone,
+    public record ProfileView(String firstName, String lastName, String email, String phone,
                               String companyName, String domain, String location,
                               String website, String description) {}
 
@@ -50,9 +49,11 @@ public class RecruiterProfileController {
 
     private ProfileView view(Recruiter r) {
         var u = r.getUser();
-              return new ProfileView(u.getFirstName(), u.getLastName(), u.getEmail(), u.getPhone(),
+        return new ProfileView(u.getFirstName(), u.getLastName(), u.getEmail(), u.getPhone(),
                 r.getCompanyName(), r.getDomain(), r.getLocation(),
                 r.getWebsite(), r.getDescription());
+    }
+
     // Consulter mon profil
     @GetMapping
     public ProfileView mine(Principal principal) {
