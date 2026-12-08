@@ -26,3 +26,5 @@ async function call(path, method = "GET", body) {
 export const getReclamations = () => call("/admin/reclamations");
 export const updateReclamationStatus = (id, status) =>
   call(`/admin/reclamations/${id}/status`, "PUT", { status });
+export const createReclamation = (subject, message) =>
+  call("/reclamations", "POST", { subject, message });
