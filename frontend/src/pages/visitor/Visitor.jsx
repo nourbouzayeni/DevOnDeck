@@ -109,18 +109,25 @@ useEffect(() => {
 
 
   // RECHERCHE DES DEVELOPPEURS
-  const filteredDevelopers = developers.filter((developer) =>
-    [
-      developer.name,
-      developer.title,
-      developer.location,
-      developer.bio,
-      ...(developer.skills || [])
-    ]
-      .join(" ")
-      .toLowerCase()
-      .includes(searchDevelopers.toLowerCase())
-  );
+  const filteredDevelopers = developers.filter((developer) => {
+  const skills = Array.isArray(developer.skills)
+    ? developer.skills
+    : typeof developer.skills === "string"
+      ? developer.skills.split(",")
+      : [];
+
+  return [
+    developer.name,
+    developer.title,
+    developer.location,
+    developer.bio,
+    ...skills
+  ]
+    .filter(Boolean)
+    .join(" ")
+    .toLowerCase()
+    .includes(searchDevelopers.toLowerCase());
+});
 
 
 
