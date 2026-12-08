@@ -43,7 +43,9 @@ export function Dashboard({ role }) {
       <span>{developer ? "Developer workspace" : "Recruiter workspace"}</span>
       <Link to={home}>{developer ? "My dashboard" : "Developer directory"}</Link>
       <Link to="/recruiter-dashboard/profile">Company profile</Link>
+      <Link to="/reclamation">Réclamation</Link>
     </aside>
+    
     <main><header className="profile-top"><span>{developer ? "My workspace" : "Talent search"}</span><button onClick={logout}>Sign out</button></header>
       <div className="profile-content">{error && <p role="alert">{error}</p>}
 {pathname.endsWith("/profile") ? <ProfilRecruteur /> : <DeveloperDirectory base="/recruiter-dashboard" />}</div>    </main></div>;

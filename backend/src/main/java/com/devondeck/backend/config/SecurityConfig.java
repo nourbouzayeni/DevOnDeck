@@ -62,7 +62,7 @@ public class SecurityConfig
         "/api/workspace",
         "/api/workspace/**"
     ).hasRole("DEVELOPER")
-
+.requestMatchers("/api/reclamations").hasAnyRole("DEVELOPER", "RECRUITER")
     // Toutes les autres routes restent protégées
     .anyRequest().authenticated()
 );

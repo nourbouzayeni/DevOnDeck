@@ -18,6 +18,7 @@ export default function DeveloperWorkspace({ user, page, go, edit, logout, child
       <nav className="app-nav" aria-label="Workspace navigation"><span className="nav-label">Workspace</span>
         {nav("Overview")}{nav("Jobs")}{nav("Applications")}{nav("Messages")}{nav("Developers")}
         <span className="nav-label">Account</span>{nav("My profile")}{nav("My CV")}{nav("Notifications")}
+        <a className="nav-item" href="/reclamation">Réclamation</a>
       </nav>
       <div className="side-promo"><strong>Your developer profile.</strong><p>Show recruiters your skills and experience.</p><button onClick={edit}>Complete my profile</button></div>
       <div className="side-user"><span className="avatar">{initials}</span><span className="side-user-copy"><strong>{user.firstName} {user.lastName}</strong><span>Developer</span></span>
