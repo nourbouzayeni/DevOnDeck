@@ -19,12 +19,15 @@ async function call(path, method = "GET", body) {
     error.status = response.status;
     throw error;
   }
-  return response.status === 204 ? null : response.json();
+  const text = await response.text();
+  return text ? JSON.parse(text) : null;
 }
+
+/* ---- Utilisateur : envoyer une réclamation ---- */
+export const createReclamation = (subject, message) =>
+  call("/reclamations", "POST", { subject, message });
 
 /* ---- Administrateur : gérer les réclamations ---- */
 export const getReclamations = () => call("/admin/reclamations");
 export const updateReclamationStatus = (id, status) =>
   call(`/admin/reclamations/${id}/status`, "PUT", { status });
-export const createReclamation = (subject, message) =>
-  call("/reclamations", "POST", { subject, message });
