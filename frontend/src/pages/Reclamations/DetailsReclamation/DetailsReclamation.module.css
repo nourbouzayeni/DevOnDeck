@@ -1,0 +1,81 @@
+.overlay {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0,0,0,0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 1000;
+}
+
+.popup {
+    background-color: white;
+    border-radius: 12px;
+    padding: 24px;
+    width: 100%;
+    max-width: 600px;
+    max-height: 90vh;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.infos p {
+    margin: 4px 0;
+}
+
+.message {
+    background-color: #f7f5f0;
+    border-radius: 8px;
+    padding: 12px 14px;
+}
+
+.message p {
+    margin: 6px 0 0;
+    white-space: pre-line;
+    line-height: 1.6;
+}
+
+.formGroup {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.formGroup select {
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 7px;
+    font: inherit;
+}
+
+.buttons {
+    display: flex;
+    gap: 10px;
+}
+
+.submitButton {
+    background-color: #432F2E;
+    color: white;
+}
+
+.resetButton {
+    background-color: transparent;
+    color: #432F2E;
+}
+
+/* Mobile : popup plein écran, boutons empilés */
+@media (max-width: 768px) {
+    .popup {
+        padding: 16px;
+        max-height: 100vh;
+    }
+    .buttons {
+        flex-direction: column;
+    }
+    .buttons button {
+        min-height: 44px;
+    }
+}
