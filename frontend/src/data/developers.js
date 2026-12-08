@@ -1,5 +1,7 @@
 
-const API_URL = "http://localhost:8080/api/developers";
+import { apiRoot } from "../services/profileApi.js";
+
+const API_URL = apiRoot + "/developers";
 
 // Récupérer les développeurs depuis la base de données
 export async function getDevelopers() {

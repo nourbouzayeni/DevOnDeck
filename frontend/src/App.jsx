@@ -7,15 +7,11 @@ import { Dashboard } from "./pages/profiles/Dashboards";
 import Visitor from "./pages/visitor/Visitor.jsx";
 import AuthChoice from "./pages/visitor/AuthChoice";
 import GererReclamations from "./pages/Reclamations/GererReclamations/GererReclamations";
-import EnvoyerReclamation from "./pages/Reclamations/EnvoyerReclamation/EnvoyerReclamation";
-
-
 
 function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<Navigate to="/signin" />} />
         <Route path="/signin" element={<SignIn />} />
         <Route path="/signup" element={<Signup />} />
         <Route path="/developer-dashboard" element={<Dashboard role="DEVELOPER" />} />
@@ -24,10 +20,13 @@ function App() {
         <Route path="/recruiter-dashboard/developers/:id" element={<Dashboard role="RECRUITER" />} />
         <Route path="/recruiter-dashboard/profile" element={<Dashboard role="RECRUITER" />} />
         <Route path="/" element={<Visitor />} />
+        <Route path="/developers" element={<Visitor section="Developers" />} />
+        <Route path="/recruiters" element={<Visitor section="For organizations" />} />
+        <Route path="/developer-dashboard/jobs" element={<Dashboard role="DEVELOPER" />} />
         <Route path="/visitor" element={<Visitor />} />
         <Route path="/auth-choice" element={<AuthChoice />} />
-        <Route path="/admin-dashboard" element={<GererReclamations />} />
-        <Route path="/reclamation" element={<EnvoyerReclamation />} />
+        <Route path="/admin-dashboard" element={<Dashboard role="ADMIN"><GererReclamations /></Dashboard>} />
+        <Route path="/reclamation" element={<Navigate to="/admin-dashboard" replace />} />
       </Routes>
     </BrowserRouter>
   );

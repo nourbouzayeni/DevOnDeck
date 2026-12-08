@@ -35,6 +35,15 @@
 
 /* Title */
 
+.signin-form .signin-brand {
+  display: block;
+  margin-bottom: 18px;
+  color: var(--chocopie);
+  font: bold 30px Georgia, serif;
+  text-align: center;
+  text-decoration: none;
+}
+
 .signin-form h2 {
   color: var(--chocopie);
   font-size: 32px;

@@ -1,5 +1,7 @@
 
-const API_URL = "http://localhost:8080/api/jobs";
+import { apiRoot } from "../services/profileApi.js";
+
+const API_URL = apiRoot + "/jobs";
 
 export async function getJobs() {
   const response = await fetch(API_URL);

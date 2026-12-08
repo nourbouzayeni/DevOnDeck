@@ -1,14 +1,27 @@
 
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
 import "./Visitor.css";
 import { getJobs } from "../../data/jobs";
 import { getDevelopers } from "../../data/developers";
+import { sessionRequest } from "../../services/profileApi";
 
 
 
-function Visitor() {
+import { accountRoutes } from "../../data/accountRoutes";
+
+function Visitor({ section = "Overview" }) {
   const navigate = useNavigate();
+  const [user, setUser] = useState(null);
+  const accountPath = accountRoutes[user?.role];
+  useEffect(() => {
+    let current = true;
+    sessionRequest("/auth/me")
+      .then(response => response.ok ? response.json() : null)
+      .then(account => { if (current) setUser(account); })
+      .catch(() => { if (current) setUser(null); });
+    return () => { current = false; };
+  }, []);
   const [searchJobs, setSearchJobs] = useState("");
   const [searchDevelopers, setSearchDevelopers] = useState("");
   const [selectedJob, setSelectedJob] = useState(null);
@@ -22,7 +35,12 @@ function Visitor() {
   const [loadingDevelopers, setLoadingDevelopers] = useState(true);
   const [developersError, setDevelopersError] = useState("");
 
-  const [activeSection, setActiveSection] = useState("Overview");
+  const [activeSection, setActiveSection] = useState(section);
+  useEffect(() => {
+    setActiveSection(section);
+    if (section === "Developers") document.getElementById("visitor-developers")?.scrollIntoView();
+    if (section === "For organizations") document.getElementById("visitor-for-organizations")?.scrollIntoView();
+  }, [section]);
 
 // Charger les développeurs depuis Spring Boot
 useEffect(() => {
@@ -110,7 +128,7 @@ const handleNavigation = (page) => {
   setActiveSection(page);
 
   const pageMap = {
-    "Sign in": "/signin",
+    "Sign in": accountPath || "/signin",
     "Create developer account": "/signup",
     "Create organization account": "/signup",
     "Create account": "/signup",
@@ -171,11 +189,13 @@ const handleApply = () => {
         </div>
 
         <div className="visitor-workspace">
-          <div className="visitor-avatar">V</div>
+          <Link className="visitor-avatar" aria-label={accountPath ? "Open my account" : "Sign in"} to={accountPath || "/signin"}>
+            {user?.firstName?.charAt(0) || "V"}
+          </Link>
 
           <div>
             <strong>Public workspace</strong>
-            <span>Visitor account</span>
+            <span>{accountPath ? user.firstName : "Visitor account"}</span>
           </div>
         </div>
 
@@ -220,7 +240,7 @@ const handleApply = () => {
             className="visitor-nav-item"
             onClick={() => handleNavigation("Sign in")}
           >
-            Sign in
+            {accountPath ? "My account" : "Sign in"}
           </button>
 
           <button
@@ -268,7 +288,7 @@ const handleApply = () => {
             className="visitor-login-button"
             onClick={() => handleNavigation("Sign in")}
             >
-              Sign in
+              {accountPath ? "My account" : "Sign in"}
               </button>
 
             <button

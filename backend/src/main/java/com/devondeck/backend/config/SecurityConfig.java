@@ -3,6 +3,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
@@ -19,16 +20,16 @@ public class SecurityConfig
                 return new BCryptPasswordEncoder();
         }
         @Bean
-        public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception
+        public SecurityFilterChain securityFilterChain(HttpSecurity http)
         {
                 http
                 .cors(Customizer.withDefaults())
                 .csrf(csrf -> csrf.ignoringRequestMatchers("/api/auth/register/developer", "/api/auth/register/recruiter"))
-                .requestCache(cache -> cache.disable())
+                .requestCache(AbstractHttpConfigurer::disable)
                 .exceptionHandling(errors -> errors.authenticationEntryPoint(
-                        (request, response, exception) -> response.sendError(401)))
+                        (_, response, _) -> response.sendError(401)))
                 .logout(logout -> logout.logoutUrl("/api/auth/logout")
-                        .logoutSuccessHandler((request, response, auth) -> response.setStatus(204)))
+                        .logoutSuccessHandler((_, response, _) -> response.setStatus(204)))
 
 .authorizeHttpRequests(auth -> auth
     .dispatcherTypeMatchers(jakarta.servlet.DispatcherType.ERROR).permitAll()
@@ -42,7 +43,7 @@ public class SecurityConfig
     // Consultation publique des profils développeurs
     .requestMatchers(
         org.springframework.http.HttpMethod.GET,
-        "/api/developers"
+        "/api/developers", "/api/jobs", "/api/recruiters"
     ).permitAll()
 
     // Routes privées des profils
@@ -62,7 +63,7 @@ public class SecurityConfig
         "/api/workspace",
         "/api/workspace/**"
     ).hasRole("DEVELOPER")
-.requestMatchers("/api/reclamations").hasAnyRole("DEVELOPER", "RECRUITER")
+.requestMatchers("/api/reclamations").hasRole("ADMIN")
     // Toutes les autres routes restent protégées
     .anyRequest().authenticated()
 );

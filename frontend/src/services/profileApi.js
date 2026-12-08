@@ -1,9 +1,24 @@
-export const apiRoot = "http://localhost:8080/api";
+export const apiRoot = import.meta.env.VITE_API_ROOT ??
+  (import.meta.env.DEV ? "/api" : "http://localhost:8080/api");
+
+async function fetchSession(path, options) {
+  let response;
+  try {
+    response = await fetch(apiRoot + path, options);
+  } catch (error) {
+    if (!(error instanceof TypeError)) throw error;
+    throw new Error("Cannot reach DevOnDeck. Check your connection and try again.");
+  }
+  if (response.status >= 500) {
+    throw new Error("The DevOnDeck server is unavailable. Please try again shortly.");
+  }
+  return response;
+}
 
 export async function sessionRequest(path, method = "GET", body) {
   const options = { method, credentials: "include", headers: {} };
   if (method !== "GET") {
-    const csrf = await fetch(apiRoot + "/auth/csrf", { credentials: "include" });
+    const csrf = await fetchSession("/auth/csrf", { credentials: "include" });
     if (!csrf.ok) throw new Error("Could not verify your session. Please try again.");
     options.headers["X-CSRF-TOKEN"] = (await csrf.json()).token;
   }
@@ -13,7 +28,7 @@ export async function sessionRequest(path, method = "GET", body) {
     options.headers["Content-Type"] = "application/json";
     options.body = JSON.stringify(body);
   }
-  return fetch(apiRoot + path, options);
+  return fetchSession(path, options);
 }
 
 export async function profileRequest(path, method, body) {

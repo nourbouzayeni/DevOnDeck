@@ -23,7 +23,7 @@ function Feedback({ state }) {
   return state.error ? <p role="alert">{state.error}</p> : <p role="status">Loading…</p>;
 }
 
-export function Dashboard({ role }) {
+export function Dashboard({ role, children }) {
   const [session] = useResource("/auth/me");
   const [error, setError] = useState("");
   const navigate = useNavigate();
@@ -32,18 +32,19 @@ export function Dashboard({ role }) {
   const user = session.data;
   const developer = user.role === "DEVELOPER";
   const home = developer ? "/developer-dashboard" : "/recruiter-dashboard";
-  if (role !== user.role) return <Navigate to={home} replace />;
+  if (role !== user.role) return <Navigate to="/" replace />;
+  if (role === "ADMIN") return children;
   async function logout() {
-    try { await profileRequest("/auth/logout", "POST"); navigate("/signin", { replace: true }); }
+    try { await profileRequest("/auth/logout", "POST"); navigate("/", { replace: true }); }
     catch (err) { setError(err.message); }
   }
   if (developer) return <DeveloperHome user={user} logout={logout} sessionError={error} />;
   return <div className="profile-shell">
-    <aside className="profile-sidebar"><strong>Dev<i>On</i>Deck.</strong>
+    <aside className="profile-sidebar"><Link className="workspace-brand" to="/" aria-label="DevOnDeck home"><strong>Dev<i>On</i>Deck.</strong></Link>
       <span>{developer ? "Developer workspace" : "Recruiter workspace"}</span>
+      <Link to="/">Home</Link>
       <Link to={home}>{developer ? "My dashboard" : "Developer directory"}</Link>
       <Link to="/recruiter-dashboard/profile">Company profile</Link>
-      <Link to="/reclamation">Réclamation</Link>
     </aside>
     
     <main><header className="profile-top"><span>{developer ? "My workspace" : "Talent search"}</span><button onClick={logout}>Sign out</button></header>
@@ -76,7 +77,7 @@ function DeveloperHome({ user, logout, sessionError }) {
   const navigate = useNavigate();
   const location = useLocation();
   const [section, setPage] = useState("Overview");
-  const page = location.pathname.startsWith("/developer-dashboard/developers") ? "Developers" : section;
+  const page = location.pathname.startsWith("/developer-dashboard/developers") ? "Developers" : location.pathname.endsWith("/jobs") ? "Jobs" : section;
   const [activity] = useResource("/workspace");
 
   const [editing, setEditing] = useState(false);

@@ -1,5 +1,6 @@
 import ExperienceFields from "../profiles/ExperienceFields";
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import PhoneInput, {
   isValidPhoneNumber
 } from "react-phone-number-input";
@@ -111,7 +112,7 @@ function Signup() {
             setError("Password must contain at least one number.");
             return;
           }
-        if (!/[!@#$%^&*(),.?":{}|<>_\-+=\[\]\\/~`;'&]/.test(password)) 
+        if (!/[!@#$%^&*(),.?":{}|<>_\-+=\[\]\\/~`;']/.test(password))
           {
             setError("Password must contain at least one special character.");
             return;
@@ -165,7 +166,7 @@ function Signup() {
             setError("Password must contain at least one number.");
             return;
           }
-        if (!/[!@#$%^&*(),.?":{}|<>_\-+=\[\]\\/~`;'&]/.test(password)) 
+        if (!/[!@#$%^&*(),.?":{}|<>_\-+=\[\]\\/~`;']/.test(password))
           {
             setError("Password must contain at least one special character.");
             return;
@@ -226,7 +227,7 @@ function Signup() {
       <div className="signup-left">
         <div className="brand">
           <h1>
-            Dev<span>On</span>Deck.
+            <Link to="/" aria-label="DevOnDeck home">Dev<span>On</span>Deck.</Link>
           </h1>
         </div>
         {role === "developer" ? (

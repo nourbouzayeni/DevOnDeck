@@ -8,6 +8,7 @@
 .profile-sidebar span,.profile-top,.profile-shell small { font-size:.82rem; }
 .profile-sidebar a,.profile-shell button,.profile-chips span,.profile-avatar { border-radius:8px; padding:8px 12px; }
 .profile-sidebar a { background:var(--butter); color:var(--chocolate); }
+.profile-sidebar .workspace-brand { background:transparent; color:inherit; padding:0; text-decoration:none; }
 .profile-shell button { background:var(--chocolate); border:1px solid var(--chocolate); color:var(--card); cursor:pointer; }
 .profile-shell button:disabled {opacity:.6;cursor:wait}
 .profile-top,.profile-heading,.profile-actions { display:flex; align-items:center; justify-content:space-between; gap:14px; }

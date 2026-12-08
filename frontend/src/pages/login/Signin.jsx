@@ -1,6 +1,7 @@
 
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { accountRoutes } from "../../data/accountRoutes";
 import "./css/Signin.css";
 import { sessionRequest } from "../../services/profileApi";
 
@@ -34,10 +35,6 @@ function SignIn() {
       // Envoyer les identifiants au backend Spring Boot
       const response = await sessionRequest("/auth/signin", "POST", { email: email.trim(), password });
 
-      // Récupérer la réponse du backend
-      const text = await response.text();
-      const data = text ? JSON.parse(text) : {};
-
       // Vérifier si la connexion a réussi
       if (!response.ok) {
         if (response.status === 401 || response.status === 400) {
@@ -48,22 +45,13 @@ function SignIn() {
           return;
         }
 
-      setMessage("Signed in successfully.");
-
-      // Rediriger selon le rôle
-      if (data.role === "DEVELOPER") {
-        navigate("/developer-dashboard");
-      } else if (data.role === "RECRUITER") {
-        navigate("/recruiter-dashboard");
-              } else if (data.role === "RECRUITER") {
-        navigate("/recruiter-dashboard");
-      } else if (data.role === "ADMIN") {
-        navigate("/admin-dashboard");
-      } else {
-        navigate("/");
+      const { role } = await response.json();
+      const dashboard = accountRoutes[role];
+      if (!dashboard) {
+        setMessage("No workspace is available for this account.");
+        return;
       }
-      
-
+      navigate(dashboard, { replace: true });
     } catch (error) {
       setMessage(error.message);
     } finally {
@@ -76,6 +64,7 @@ function SignIn() {
 
       <form className="signin-form" onSubmit={handleSubmit}>
 
+        <Link className="signin-brand" to="/" aria-label="DevOnDeck home">Dev<em>On</em>Deck.</Link>
         <h2>Welcome Back</h2>
         <p>Connect to your DevOnDeck account</p>
 

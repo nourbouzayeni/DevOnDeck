@@ -1,8 +1,9 @@
+import { Link } from "react-router-dom";
 import "./developer-workspace.css";
 
 function Brand() {
-  return <span className="brand"><span className="logo-mark" aria-hidden="true"><i/><i/><i/></span>
-    <span className="brand-name">Dev<em>On</em>Deck</span></span>;
+  return <Link to="/" className="brand" aria-label="DevOnDeck home"><span className="logo-mark" aria-hidden="true"><i/><i/><i/></span>
+    <span className="brand-name">Dev<em>On</em>Deck</span></Link>;
 }
 
 export default function DeveloperWorkspace({ user, page, go, edit, logout, children }) {
@@ -18,7 +19,7 @@ export default function DeveloperWorkspace({ user, page, go, edit, logout, child
       <nav className="app-nav" aria-label="Workspace navigation"><span className="nav-label">Workspace</span>
         {nav("Overview")}{nav("Jobs")}{nav("Applications")}{nav("Messages")}{nav("Developers")}
         <span className="nav-label">Account</span>{nav("My profile")}{nav("My CV")}{nav("Notifications")}
-        <a className="nav-item" href="/reclamation">Réclamation</a>
+        <Link className="nav-item" to="/">Home</Link>
       </nav>
       <div className="side-promo"><strong>Your developer profile.</strong><p>Show recruiters your skills and experience.</p><button onClick={edit}>Complete my profile</button></div>
       <div className="side-user"><span className="avatar">{initials}</span><span className="side-user-copy"><strong>{user.firstName} {user.lastName}</strong><span>Developer</span></span>
@@ -30,7 +31,7 @@ export default function DeveloperWorkspace({ user, page, go, edit, logout, child
       <button className="bell" onClick={() => go("Notifications")} aria-label="Notifications">●</button>
       <button className="avatar top-avatar" onClick={() => go("My profile")} aria-label="My profile">{initials}</button>
       <button className="logout mobile-logout" onClick={logout} aria-label="Sign out">↩</button></div></header>
-      <nav className="mobile-workspace-nav" aria-label="Workspace pages"><label>Workspace <select value={page} onChange={e => go(e.target.value)}>{["Overview","Jobs","Applications","Messages","Developers","My profile","My CV","Notifications"].map(label => <option key={label}>{label}</option>)}</select></label></nav>
+      <nav className="mobile-workspace-nav" aria-label="Workspace pages"><Link to="/">Home</Link><label>Workspace <select value={page} onChange={e => go(e.target.value)}>{["Overview","Jobs","Applications","Messages","Developers","My profile","My CV","Notifications"].map(label => <option key={label}>{label}</option>)}</select></label></nav>
       <main className="content">{page !== "Overview" && <p className="profile-controls"><button onClick={() => go("Overview")}>← Overview</button></p>}{children}</main>
     </div></div></div>;
 }
