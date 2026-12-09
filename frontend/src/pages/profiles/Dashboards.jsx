@@ -8,6 +8,8 @@ import DeveloperOverview from "./DeveloperOverview";
 import DeveloperWorkspace from "./DeveloperWorkspace";
 import ProfilRecruteur from "./ProfilRecruiter/ProfilRecruteur";
 import Postuler from "../Offres/Postuler/Postuler";
+import Recruiters from "./Organizations/Recruiters";
+import RecruiterDetails from "./Organizations/RecruiterDetails";
 function useResource(path, allowMissing = false) {
   const [state, setState] = useState({});
   useEffect(() => {
@@ -77,7 +79,13 @@ function DeveloperHome({ user, logout, sessionError }) {
   const navigate = useNavigate();
   const location = useLocation();
   const [section, setPage] = useState("Overview");
-  const page = location.pathname.startsWith("/developer-dashboard/developers") ? "Developers" : location.pathname.endsWith("/jobs") ? "Jobs" : section;
+  const page = location.pathname.startsWith("/developer-dashboard/developers")
+  ? "Developers"
+  : location.pathname.startsWith("/developer-dashboard/organizations")
+  ? "Organizations"
+  : location.pathname.endsWith("/jobs")
+  ? "Jobs"
+  : section;
   const [activity] = useResource("/workspace");
 
   const [editing, setEditing] = useState(false);
@@ -100,8 +108,16 @@ function DeveloperHome({ user, logout, sessionError }) {
   }
   if (p === undefined) return <Feedback state={state} />;
   function go(next) {
-    navigate(next === "Developers" ? "/developer-dashboard/developers" : "/developer-dashboard");
-    setPage(next === "Developers" ? "Overview" : next);
+    if (next === "Developers") {
+      navigate("/developer-dashboard/developers");
+    } else if (next === "Organizations") {
+      navigate("/developer-dashboard/organizations");
+    } else if (next === "Jobs") {
+      navigate("/developer-dashboard/jobs");
+    } else {
+      navigate("/developer-dashboard");
+    }
+    setPage(next === "Developers" ? "Developers" : next);
     setEditing(false);
     setMessage("");
   }
@@ -114,7 +130,15 @@ function DeveloperHome({ user, logout, sessionError }) {
   return <DeveloperWorkspace user={user} page={page} go={go} edit={edit} logout={logout}>
     {sessionError && <p role="alert">{sessionError}</p>}
     {message && <p role="status">{message}</p>}
-    {page === "Developers" ? <DeveloperDirectory base="/developer-dashboard/developers" /> : page === "Jobs" || page === "Applications" ? <Postuler /> : page === "My CV" ? <CvPage /> : page === "My profile" ? <>      {editing ? <ProfileEditor profile={p} onSave={save} busy={busy} onCancel={() => setEditing(false)} /> : <>
+    {page === "Organizations" && location.pathname !== "/developer-dashboard/organizations" ? (
+      <RecruiterDetails />
+    ) : page === "Organizations" ? (
+    <Recruiters />
+  ) : page === "Developers" ? (
+    <DeveloperDirectory base="/developer-dashboard/developers" />
+  ) : page === "Jobs" || page === "Applications" ? (
+  <Postuler />
+  ) : page === "My CV" ? <CvPage /> : page === "My profile" ? <>      {editing ? <ProfileEditor profile={p} onSave={save} busy={busy} onCancel={() => setEditing(false)} /> : <>
         {p && <Details profile={p} />}
         <div className="profile-controls"><button onClick={edit}>{p ? "Edit profile" : "Create profile"}</button>
           {p && <button disabled={busy} onClick={remove}>Delete profile</button>}</div>
