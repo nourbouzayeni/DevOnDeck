@@ -16,6 +16,6 @@ public record DeveloperResponse(
     List<String> featuredLanguages,
     List<String> otherLanguages,
     List<String> frameworks,
-    List<String> libraries
+    List<String> libraries, String photo
 ) {}
 

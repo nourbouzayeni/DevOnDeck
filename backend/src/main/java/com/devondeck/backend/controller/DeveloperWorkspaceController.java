@@ -2,6 +2,7 @@ package com.devondeck.backend.controller;
 
 import com.devondeck.backend.entity.DeveloperActivity.Kind;
 import com.devondeck.backend.entity.DeveloperCv;
+import com.devondeck.backend.entity.CvEntry;
 import com.devondeck.backend.repository.*;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Size;
@@ -32,7 +33,8 @@ public class DeveloperWorkspaceController {
     public record Activity(long id, Kind kind, String title, String detail) {}
     public record Overview(long profileViews, List<Activity> entries) {}
     public record CvText(@Size(max=10000) String summary, @Size(max=10000) String experience,
-                         @Size(max=10000) String education, @Size(max=10000) String skills) {}
+                         @Size(max=10000) String education, @Size(max=10000) String skills,
+                         @Size(max=100) List<@jakarta.validation.constraints.NotNull @Valid CvEntry> entries) {}
     public record CvView(CvText fields, String filename) {}
 
     @GetMapping
@@ -44,13 +46,13 @@ public class DeveloperWorkspaceController {
     }
 
     private CvView view(DeveloperCv cv) {
-        return new CvView(new CvText(cv.summary, cv.experience, cv.education, cv.skills), cv.filename);
+        return new CvView(new CvText(cv.summary, cv.experience, cv.education, cv.skills, List.copyOf(cv.entries)), cv.filename);
     }
 
     @GetMapping("/cv")
     public CvView cv(Principal principal) {
         return cvs.findById(Long.parseLong(principal.getName())).map(this::view)
-                .orElseGet(() -> new CvView(new CvText("", "", "", ""), null));
+                .orElseGet(() -> new CvView(new CvText("", "", "", "", List.of()), null));
     }
 
     private DeveloperCv editable(Principal principal) {
@@ -66,6 +68,10 @@ public class DeveloperWorkspaceController {
         cv.experience = fields.experience();
         cv.education = fields.education();
         cv.skills = fields.skills();
+        if (fields.entries() != null) {
+            cv.entries.clear();
+            cv.entries.addAll(fields.entries());
+        }
         return view(cvs.save(cv));
     }
 
@@ -87,10 +93,21 @@ public class DeveloperWorkspaceController {
 
     @GetMapping("/cv/file")
     public ResponseEntity<byte[]> download(Principal principal) {
-        var cv = cvs.findById(Long.parseLong(principal.getName())).filter(c -> c.document != null)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        var cv = savedDocument(principal);
         return ResponseEntity.ok().contentType(MediaType.APPLICATION_PDF).cacheControl(CacheControl.noStore())
-                .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment()
-                        .filename(cv.filename, StandardCharsets.UTF_8).build().toString()).body(cv.document);
+                  .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment()
+                          .filename(cv.filename, StandardCharsets.UTF_8).build().toString()).body(cv.document);
+    }
+
+    private DeveloperCv savedDocument(Principal principal) {
+        return cvs.findById(Long.parseLong(principal.getName())).filter(c -> c.document != null)
+                  .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+    }
+
+    @GetMapping(value = "/cv/text", produces = MediaType.TEXT_PLAIN_VALUE)
+    public ResponseEntity<String> cvText(Principal principal) {
+        byte[] document = savedDocument(principal).document;
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore())
+                .body(com.devondeck.backend.service.CvPdfText.extract(document));
     }
 }

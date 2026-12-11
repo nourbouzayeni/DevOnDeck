@@ -1116,3 +1116,14 @@
   color: var(--v-brown);
   border: 1px solid var(--v-border);
 }
+
+#visitor-developers .visitor-developer-grid { grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr)); }
+#visitor-developers .visitor-developer-card { min-width:0; display:flex; flex-direction:column; align-items:flex-start; gap:16px; }
+#visitor-developers .visitor-developer-header { justify-content:flex-start; align-items:center; gap:14px; }
+#visitor-developers .visitor-developer-header h3 { margin:0; line-height:1.2; overflow-wrap:anywhere; }
+#visitor-developers .visitor-developer-header p { margin:4px 0 0; }
+.visitor-developer-avatar { flex-shrink:0; overflow:hidden; }
+.visitor-developer-avatar img { width:100%; height:100%; object-fit:cover; }
+#visitor-developers .visitor-developer-bio { margin:0; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden; }
+#visitor-developers .visitor-view-profile { margin-top:auto; }
+#visitor-developers .visitor-no-jobs { grid-column:1/-1; }

@@ -48,7 +48,7 @@ public class DeveloperController {
             developer.getFeaturedLanguages(),
             developer.getOtherLanguages(),
             developer.getFrameworks(),
-            developer.getLibraries()
+            developer.getLibraries(), developer.getPhoto()
         );
     }
 }

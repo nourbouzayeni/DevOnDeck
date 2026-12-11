@@ -47,6 +47,36 @@ class ProfileFlowTests {
         return session;
     }
 
+    @Autowired jakarta.persistence.EntityManager entityManager;
+
+    @Test
+    void structuredCvAndPhotoSurviveReload() throws Exception {
+        var session = registerAndLogin("developer");
+        try (var stream = getClass().getResourceAsStream("/sample-developer-cv.pdf")) {
+            var pdf = new org.springframework.mock.web.MockMultipartFile("file", "sample.pdf", "application/pdf", stream);
+            mvc.perform(csrf(multipart(org.springframework.http.HttpMethod.PUT, "/api/workspace/cv/file").file(pdf), session))
+                    .andExpect(status().isOk());
+            mvc.perform(get("/api/workspace/cv/text").session(session))
+                    .andExpect(status().isOk()).andExpect(content().string(org.hamcrest.Matchers.containsString("Skills: Python, SQL, React")));
+        }
+        String cv = """
+            {"summary":"Engineer","entries":[{"category":"work","title":"Intern","organization":"Acme"},
+             {"category":"study","title":"Computer science"}]}
+            """;
+        mvc.perform(csrf(put("/api/workspace/cv"), session).contentType("application/json").content(cv))
+                .andExpect(status().isOk());
+        var bytes = new java.io.ByteArrayOutputStream();
+        javax.imageio.ImageIO.write(new java.awt.image.BufferedImage(8, 8, java.awt.image.BufferedImage.TYPE_INT_RGB), "jpeg", bytes);
+        String photo = "data:image/jpeg;base64," + java.util.Base64.getEncoder().encodeToString(bytes.toByteArray());
+        var input = json.readTree(PROFILE).deepCopy();
+        ((tools.jackson.databind.node.ObjectNode) input).put("photo", photo);
+        mvc.perform(csrf(put(ME), session).contentType("application/json").content(input.toString())).andExpect(status().isOk());
+        entityManager.flush();
+        entityManager.clear();
+        mvc.perform(get("/api/workspace/cv").session(session)).andExpect(jsonPath("$.fields.entries[1].title").value("Computer science"));
+        mvc.perform(get(ME).session(session)).andExpect(jsonPath("$.photo").value(photo));
+    }
+
     @Test
     void sessionOwnershipDirectoryAndProfileLifecycle() throws Exception {
         mvc.perform(get(ME)).andExpect(status().isUnauthorized());

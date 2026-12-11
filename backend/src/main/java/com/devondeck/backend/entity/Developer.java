@@ -11,6 +11,8 @@ public class Developer
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     private String skills;
+    @Column(columnDefinition="text") private String photo;
+    public String getPhoto() { return photo; }
     private String education;
     private String experience;
     private String portfolio;
@@ -36,7 +38,9 @@ public class Developer
     public List<String> getLibraries() { return libraries; }
 
     public void apply(ProfileInput input) {
+        if (input.photo() != null) photo = input.photo().isEmpty() ? null : input.photo();
         biography = input.biography();
+        if (input.experience() != null) experience = input.experience();
         skills = input.skills();
         education = input.education();
         portfolio = input.portfolio();
