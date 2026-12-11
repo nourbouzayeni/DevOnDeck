@@ -36,12 +36,17 @@
 .visitor-sidebar {
   width: 275px;
   min-width: 275px;
+  height: 100vh;
+  position: fixed;
+  top: 0;
+  left: 0;
   background: var(--v-brown);
   color: #F8F0E5;
   padding: 22px 14px 15px;
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
+  overflow-y: auto;
+  z-index: 1000;
 }
 
 .visitor-logo {
@@ -185,6 +190,8 @@
 .visitor-main {
   flex: 1;
   min-width: 0;
+  width: calc(100% - 275px);
+  margin-left: 275px;
   padding: 0 35px;
 }
 
@@ -917,9 +924,14 @@
 
 @media (max-width: 800px) {
   .visitor-sidebar {
-    width: 220px;
-    min-width: 220px;
-  }
+  width: 220px;
+  min-width: 220px;
+}
+
+.visitor-main {
+  width: calc(100% - 220px);
+  margin-left: 220px;
+}
 
   .visitor-hero-art {
     display: none;
@@ -942,18 +954,24 @@
   }
 
   .visitor-sidebar {
-    width: 100%;
-    min-width: 100%;
-    min-height: auto;
-  }
+  position: relative;
+  width: 100%;
+  min-width: 100%;
+  height: auto;
+  min-height: auto;
+}
+
+
 
   .visitor-sidebar-footer {
     display: none;
   }
 
   .visitor-main {
-    padding: 0 15px;
-  }
+  width: 100%;
+  margin-left: 0;
+  padding: 0 15px;
+}
 
   .visitor-topbar {
     flex-wrap: wrap;

@@ -27,6 +27,8 @@ function App() {
         <Route path="/auth-choice" element={<AuthChoice />} />
         <Route path="/admin-dashboard" element={<Dashboard role="ADMIN"><GererReclamations /></Dashboard>} />
         <Route path="/reclamation" element={<Navigate to="/admin-dashboard" replace />} />
+        <Route path="/developer-dashboard/organizations" element={<Dashboard role="DEVELOPER" />}/>
+        <Route path="/developer-dashboard/organizations/:id" element={<Dashboard role="DEVELOPER" />}/>
       </Routes>
     </BrowserRouter>
   );

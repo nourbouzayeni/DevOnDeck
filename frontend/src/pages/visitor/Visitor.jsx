@@ -2,7 +2,7 @@
 import { Link, useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
 import "./Visitor.css";
-import { getJobs } from "../../data/jobs";
+import { getAllJobs } from "../../services/jobsApi";
 import { getDevelopers } from "../../data/developers";
 import { sessionRequest } from "../../services/profileApi";
 
@@ -71,8 +71,8 @@ useEffect(() => {
       setLoadingJobs(true);
       setJobsError("");
 
-      const data = await getJobs();
-      setJobs(data);
+      const data = await getAllJobs();
+      setJobs(Array.isArray(data) ? data : []);
 
     } catch (error) {
       console.error("Erreur chargement des offres :", error);
@@ -91,34 +91,43 @@ useEffect(() => {
 
   // RECHERCHE DES OFFRES
   const filteredJobs = jobs.filter((job) =>
-    [
-      job.title,
-      job.company,
-      job.location,
-      job.type,
-      ...job.skills
-    ]
-      .join(" ")
-      .toLowerCase()
-      .includes(searchJobs.toLowerCase())
-  );
+  [
+    job.title,
+    job.description,
+    job.location,
+    job.contract_type,
+    job.required_skills,
+    job.work_mode
+  ]
+    .filter(Boolean)
+    .join(" ")
+    .toLowerCase()
+    .includes(searchJobs.toLowerCase())
+);
 
 
 
 
   // RECHERCHE DES DEVELOPPEURS
-  const filteredDevelopers = developers.filter((developer) =>
-    [
-      developer.name,
-      developer.title,
-      developer.location,
-      developer.bio,
-      ...developer.skills
-    ]
-      .join(" ")
-      .toLowerCase()
-      .includes(searchDevelopers.toLowerCase())
-  );
+  const filteredDevelopers = developers.filter((developer) => {
+  const skills = Array.isArray(developer.skills)
+    ? developer.skills
+    : typeof developer.skills === "string"
+      ? developer.skills.split(",")
+      : [];
+
+  return [
+    developer.name,
+    developer.title,
+    developer.location,
+    developer.bio,
+    ...skills
+  ]
+    .filter(Boolean)
+    .join(" ")
+    .toLowerCase()
+    .includes(searchDevelopers.toLowerCase());
+});
 
 
 
@@ -443,16 +452,16 @@ const handleApply = () => {
         <div className="visitor-job-header">
 
           <div className="visitor-company-avatar">
-            {job.company.charAt(0)}
+            {(job.companyName || "E").charAt(0).toUpperCase()}
           </div>
 
           <div className="visitor-job-title">
             <h3>{job.title}</h3>
-            <span>{job.company}</span>
+            <span>{job.companyName}</span>
           </div>
 
           <span className="visitor-job-type">
-            {job.type}
+            {job.contract_type || "Non spécifié"}
           </span>
 
         </div>
@@ -466,11 +475,16 @@ const handleApply = () => {
         </div>
 
         <div className="visitor-job-skills">
-
-          {job.skills.map((skill) => (
-            <span key={skill}>{skill}</span>
-          ))}
-
+          {(Array.isArray(job.required_skills)
+          ? job.required_skills
+          : typeof job.required_skills === "string"
+          ? job.required_skills.split(",")
+          : []
+        )
+        .filter(Boolean)
+        .map((skill, index) => (
+        <span key={index}>{skill.trim()}</span>
+        ))}
         </div>
 
         <button
@@ -594,7 +608,7 @@ const handleApply = () => {
         </p>
 
         <div className="visitor-job-skills">
-          {developer.skills.map((skill) => (
+          {(developer.skills || []).map((skill) => (
             <span key={skill}>{skill}</span>
           ))}
         </div>
@@ -746,23 +760,21 @@ const handleApply = () => {
             <div className="visitor-modal-header">
 
               <div className="visitor-company-avatar modal-avatar">
-                {selectedJob.company.charAt(0)}
+                {(selectedJob.companyName || "Entreprise").charAt(0)}
               </div>
 
               <div>
                 <h1>{selectedJob.title}</h1>
-                <p>{selectedJob.company}</p>
+                <p>{selectedJob.companyName || "Entreprise"}</p>
               </div>
 
             </div>
 
             <div className="visitor-modal-meta">
-
-              <span>⌖ {selectedJob.location}</span>
-              <span>{selectedJob.type}</span>
-              <span>{selectedJob.level || "Not specified"}</span>
-
-            </div>
+              <span>⌖ {selectedJob.location || "Lieu non spécifié"}</span>
+              <span>{selectedJob.contract_type || "Contrat non spécifié"}</span>
+              <span>{selectedJob.work_mode || "Mode non spécifié"}</span>
+              </div>
 
             <hr />
 
@@ -772,26 +784,44 @@ const handleApply = () => {
               {selectedJob.description}
             </p>
 
-            <h2>Responsibilities</h2>
-            <ul className="visitor-modal-list">
-              {(selectedJob.missions || []).map((mission, index) => (
-                <li key={index}>{mission}</li>
-                ))}
-                </ul>
+            {selectedJob.missions && selectedJob.missions.length > 0 && (
+              <>
+              <h2>Responsibilities</h2>
+              <ul className="visitor-modal-list">
+                {selectedJob.missions.map((mission, index) => (
+                  <li key={index}>{mission}</li>
+                  ))}
+                  </ul>
+                  </>
+                )}
 
-            <h2>Requirements</h2>
-            <ul className="visitor-modal-list">
-              {(selectedJob.requirements || []).map((requirement, index) => (
-                <li key={index}>{requirement}</li>
-                ))}
-                </ul>
+            {selectedJob.requirements && selectedJob.requirements.length > 0 && (
+              <>
+              <h2>Requirements</h2>
+              <ul className="visitor-modal-list">
+                {selectedJob.requirements.map((requirement, index) => (
+                  <li key={index}>{requirement}</li>
+                  ))}
+                  </ul>
+                  </>
+                )}
 
-           <h2>Technologies</h2>
-           <div className="visitor-job-skills">
-            {(selectedJob.skills || []).map((skill) => (
-              <span key={skill}>{skill}</span>
-              ))}
-              </div>
+           {selectedJob.required_skills && (
+            <>
+            <h2>Technologies</h2>
+            <div className="visitor-job-skills">
+              {(Array.isArray(selectedJob.required_skills)
+              ? selectedJob.required_skills
+              : selectedJob.required_skills.split(",")
+            )
+            .map(skill => skill.trim())
+            .filter(Boolean)
+            .map((skill, index) => (
+            <span key={index}>{skill}</span>
+            ))}
+            </div>
+            </>
+          )}
 
             <div className="visitor-apply-box">
 
@@ -875,7 +905,7 @@ const handleApply = () => {
 
             <div className="visitor-job-skills">
 
-              {selectedDeveloper.skills.map((skill) => (
+              {(selectedDeveloper.skills || []).map((skill) => (
                 <span key={skill}>{skill}</span>
               ))}
 
