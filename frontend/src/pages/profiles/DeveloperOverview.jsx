@@ -1,3 +1,5 @@
+import { RecentMessages } from "./Messages";
+
 function Tags({ items }) {
   return <div className="tags">{items.map(tag => <span key={tag} className="tag-skill">{tag}</span>)}</div>;
 }
@@ -6,7 +8,6 @@ export default function DeveloperOverview({ user, today, skills, score, edit, go
   const entries = kind => activity.entries.filter(entry => entry.kind === kind);
   const jobs = entries("MATCHING_JOB");
   const applications = entries("APPLICATION");
-  const messages = entries("MESSAGE");
   const stats = [["Profile views", activity.profileViews], ["Matching jobs", jobs.length], ["Applications", applications.length], ["Interviews", entries("INTERVIEW").length]];
   function rows(items, empty) {
     if (!items.length) return <p className="activity-empty">{empty}</p>;
@@ -46,7 +47,7 @@ export default function DeveloperOverview({ user, today, skills, score, edit, go
         </aside>
         <section className="card messages"><div className="card-head"><div><span className="card-kicker">Inbox</span><h2>Recent messages</h2></div>
           <button className="text-link" onClick={() => go("Messages")}>View all</button></div>
-          {rows(messages, "No messages yet.")}
+          <RecentMessages/>
         </section>
       </div>
     </div>

@@ -1,3 +1,4 @@
+import Logo from "../../../components/Logo";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Reclamation from "../Reclamation/Reclamation.jsx";
@@ -53,7 +54,8 @@ function GererReclamations() {
   return (
     <div className={styles.page}>
       <header className={styles.topbar}>
-        <strong>DevOnDeck · Administration</strong>
+        <Logo />
+        <strong>Administration</strong>
         <button onClick={deconnecter}>Se déconnecter</button>
       </header>
 

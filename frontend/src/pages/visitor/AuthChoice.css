@@ -13,22 +13,13 @@
 /* HEADER */
 
 .auth-choice-header {
+  flex-wrap: wrap;
+  gap: 12px;
   display: flex;
   justify-content: space-between;
   align-items: center;
   padding: 25px 7%;
   border-bottom: 1px solid #eee9e2;
-}
-
-.auth-choice-logo {
-  font-size: 27px;
-  font-weight: bold;
-  color: #432F2E;
-}
-
-.auth-choice-logo em {
-  color: #8BAFC5;
-  font-style: normal;
 }
 
 .auth-choice-login {

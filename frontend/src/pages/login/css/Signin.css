@@ -35,13 +35,9 @@
 
 /* Title */
 
-.signin-form .signin-brand {
-  display: block;
+.signin-brand {
   margin-bottom: 18px;
-  color: var(--chocopie);
-  font: bold 30px Georgia, serif;
   text-align: center;
-  text-decoration: none;
 }
 
 .signin-form h2 {
@@ -141,13 +137,13 @@
   margin-top: 25px;
 }
 
-.signin-form a {
+.signin-form p a {
   color: var(--chocopie);
   font-weight: 700;
   text-decoration: none;
 }
 
-.signin-form a:hover {
+.signin-form p a:hover {
   text-decoration: underline;
 }
 

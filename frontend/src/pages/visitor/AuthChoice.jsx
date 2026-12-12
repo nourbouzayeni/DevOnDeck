@@ -1,3 +1,4 @@
+import Logo from "../../components/Logo";
 
 import { useNavigate } from "react-router-dom";
 import "./AuthChoice.css";
@@ -11,9 +12,7 @@ function AuthChoice() {
       {/* HEADER */}
       <header className="auth-choice-header">
 
-        <div className="auth-choice-logo">
-          Dev<em>On</em>Deck
-        </div>
+        <Logo />
 
         <button
           className="auth-choice-login"

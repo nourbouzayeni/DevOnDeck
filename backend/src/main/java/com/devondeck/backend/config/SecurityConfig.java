@@ -65,6 +65,7 @@ public class SecurityConfig
     ).hasRole("DEVELOPER")
 .requestMatchers("/api/reclamations").hasRole("ADMIN")
     // Toutes les autres routes restent protégées
+    .requestMatchers("/api/messages/**").hasAnyRole("DEVELOPER","RECRUITER")
     .anyRequest().authenticated()
 );
 

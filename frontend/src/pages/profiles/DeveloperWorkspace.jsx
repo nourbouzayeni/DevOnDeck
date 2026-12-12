@@ -1,19 +1,15 @@
+import Logo from "../../components/Logo";
 
 import { Link } from "react-router-dom";
 import "./developer-workspace.css";
 
-function Brand() {
-  return <Link to="/" className="brand" aria-label="DevOnDeck home">
-    <span className="logo-mark" aria-hidden="true"><i/><i/><i/></span>
-    <span className="brand-name">Dev<em>On</em>Deck</span>
-  </Link>;
-}
-
-export default function DeveloperWorkspace({ user, page, go, edit, logout, children }) {
+export default function DeveloperWorkspace({ user, photo, page, go, edit, logout, children }) {
   const initials = [user.firstName, user.lastName]
     .map(name => name?.[0])
     .join("")
     .toUpperCase();
+
+  const avatar = photo ? <img src={photo} alt="" /> : initials;
 
   function nav(label) {
     return <button
@@ -27,10 +23,10 @@ export default function DeveloperWorkspace({ user, page, go, edit, logout, child
   return <div className="dev-workspace">
     <div className="app">
       <aside className="sidebar">
-        <div className="sidebar-top"><Brand/></div>
+        <div className="sidebar-top"><Logo /></div>
 
         <div className="workspace">
-          <span className="workspace-avatar">{initials}</span>
+          <span className="workspace-avatar">{avatar}</span>
           <span className="workspace-copy">
             <strong>Personal workspace</strong>
             <span>Developer account</span>
@@ -60,7 +56,7 @@ export default function DeveloperWorkspace({ user, page, go, edit, logout, child
         </div>
 
         <div className="side-user">
-          <span className="avatar">{initials}</span>
+          <span className="avatar">{avatar}</span>
           <span className="side-user-copy">
             <strong>{user.firstName} {user.lastName}</strong>
             <span>Developer</span>
@@ -72,7 +68,7 @@ export default function DeveloperWorkspace({ user, page, go, edit, logout, child
       <div className="app-main">
         <header className="topbar">
           <div className="topbar-left">
-            <Brand/>
+            <div className="mobile-brand"><Logo /></div>
             <span className="crumb">
               Developer workspace　/　<strong>{page}</strong>
             </span>
@@ -85,7 +81,7 @@ export default function DeveloperWorkspace({ user, page, go, edit, logout, child
             </div>
 
             <button className="bell" onClick={() => go("Notifications")} aria-label="Notifications">●</button>
-            <button className="avatar top-avatar" onClick={() => go("My profile")} aria-label="My profile">{initials}</button>
+            <button className="avatar top-avatar" onClick={() => go("My profile")} aria-label="My profile">{avatar}</button>
             <button className="logout mobile-logout" onClick={logout} aria-label="Sign out">↩</button>
           </div>
         </header>

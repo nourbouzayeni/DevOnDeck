@@ -4,6 +4,8 @@
 }
 
 .topbar {
+    flex-wrap: wrap;
+    gap: 12px;
     display: flex;
     justify-content: space-between;
     align-items: center;

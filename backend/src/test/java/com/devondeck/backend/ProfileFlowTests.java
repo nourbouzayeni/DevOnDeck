@@ -50,6 +50,38 @@ class ProfileFlowTests {
     @Autowired jakarta.persistence.EntityManager entityManager;
 
     @Test
+    void developerAndRecruiterExchangePrivateMessages() throws Exception {
+        var developer = registerAndLogin("developer");
+        var recruiter = registerAndLogin("recruiter");
+        var outsider = registerAndLogin("developer");
+        long devId = accountId(developer);
+        long recId = accountId(recruiter);
+        String toDev = "/api/messages/" + devId;
+        String toRec = "/api/messages/" + recId;
+        mvc.perform(get("/api/messages/contacts")).andExpect(status().isUnauthorized());
+        mvc.perform(csrf(post(toRec), developer).contentType("application/json").content("{\"content\":\"Hello!\"}"))
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.senderId").value(devId));
+        entityManager.flush();
+        entityManager.clear();
+        mvc.perform(get("/api/messages/contacts").session(recruiter))
+                .andExpect(jsonPath("$[0].id").value(devId)).andExpect(jsonPath("$[0].preview").value("Hello!"));
+        mvc.perform(get(toDev).session(recruiter)).andExpect(jsonPath("$[0].content").value("Hello!"));
+        mvc.perform(csrf(post(toDev), recruiter).contentType("application/json").content("{\"content\":\"Hi there\"}"))
+                .andExpect(status().isCreated());
+        mvc.perform(get(toRec).session(developer)).andExpect(jsonPath("$[1].content").value("Hi there"));
+        mvc.perform(get(toRec).session(outsider)).andExpect(jsonPath("$").isEmpty());
+        mvc.perform(csrf(post(toDev), outsider).contentType("application/json").content("{\"content\":\"Hello\"}"))
+                .andExpect(status().isNotFound());
+        mvc.perform(csrf(post(toDev), recruiter).contentType("application/json").content("{\"content\":\"  \"}"))
+                .andExpect(status().isBadRequest());
+    }
+
+    private long accountId(MockHttpSession session) throws Exception {
+        var response = mvc.perform(get("/api/auth/me").session(session)).andReturn().getResponse();
+        return json.readTree(response.getContentAsString()).get("id").asLong();
+    }
+
+    @Test
     void structuredCvAndPhotoSurviveReload() throws Exception {
         var session = registerAndLogin("developer");
         try (var stream = getClass().getResourceAsStream("/sample-developer-cv.pdf")) {

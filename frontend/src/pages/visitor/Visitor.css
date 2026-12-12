@@ -50,23 +50,7 @@
 }
 
 .visitor-logo {
-  display: flex;
-  align-items: center;
-  gap: 10px;
   margin: 5px 10px 35px;
-  font-family: Georgia, serif;
-  font-size: 26px;
-  font-weight: bold;
-}
-
-.visitor-logo em,
-.visitor-footer-logo em {
-  font-style: italic;
-}
-
-.visitor-logo-icon {
-  color: var(--v-yellow);
-  font-size: 28px;
 }
 
 .visitor-workspace {
@@ -574,66 +558,131 @@
 
 /* DEVELOPER DIRECTORY */
 
+#visitor-developers .visitor-section-heading {
+  margin-bottom: 14px;
+}
+
+#visitor-developers .visitor-section-heading h2 {
+  font-size: clamp(34px, 3vw, 42px);
+}
+
+#visitor-developers .visitor-section-description {
+  max-width: none;
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+#visitor-developers .visitor-search-box {
+  padding: 8px 14px;
+  margin-bottom: 14px;
+}
+
+#visitor-developers .visitor-search-box input {
+  font-size: 17px;
+  min-height: 34px;
+}
+
+#visitor-developers .visitor-search-box button,
+#visitor-developers .visitor-job-skills span {
+  font-size: 15px;
+}
+
 .visitor-developer-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 15px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 14px;
+  align-items: start;
 }
 
 .visitor-developer-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
   background: var(--v-white);
   border: 1px solid var(--v-border);
   border-radius: 16px;
-  padding: 22px;
-  transition: 0.2s;
+  padding: 18px;
+  overflow-wrap: anywhere;
 }
 
 .visitor-developer-header {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  gap: 10px;
+  gap: 14px;
+  width: 100%;
 }
 
 .visitor-developer-avatar {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
   width: 58px;
   height: 58px;
+  overflow: hidden;
   background: var(--v-blue);
   border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: Georgia, serif;
-  font-size: 20px;
+  font: 22px Georgia, serif;
   color: var(--v-brown);
 }
 
-.visitor-availability {
-  background: var(--v-yellow);
-  padding: 7px 10px;
-  border-radius: 8px;
-  font-size: 10px;
+.visitor-developer-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
-.visitor-developer-card h3 {
-  font-family: Georgia, serif;
-  font-size: 24px;
-  font-weight: normal;
-  margin: 20px 0 8px;
+.visitor-developer-identity {
+  min-width: 0;
 }
 
-.visitor-developer-name,
-.visitor-developer-location {
-  font-size: 12px;
-  color: var(--v-muted);
+.visitor-developer-identity h3 {
+  font: normal 26px/1.15 Georgia, serif;
+  margin: 0;
 }
 
+.visitor-developer-identity p,
 .visitor-developer-bio {
   color: var(--v-muted);
-  font-size: 12px;
-  line-height: 1.8;
-  min-height: 45px;
-  margin: 15px 0;
+  font-size: 17px;
+  line-height: 1.45;
+  margin: 0;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+
+.visitor-developer-identity p {
+  margin-top: 3px;
+  -webkit-line-clamp: 2;
+}
+
+.visitor-developer-card .visitor-view-profile {
+  margin-top: 0;
+  padding: 4px 0;
+  font-size: 16px;
+}
+
+#visitor-developers .visitor-no-jobs {
+  padding: 18px;
+  font-size: 17px;
+}
+
+#visitor-developers .visitor-no-jobs p {
+  font-size: inherit;
+  margin-top: 4px;
+}
+
+#visitor-developers .visitor-no-jobs button {
+  margin-top: 12px;
+  background: var(--v-brown);
+  color: var(--v-white);
+  border: 0;
+  border-radius: 8px;
+  padding: 9px 18px;
+  font: inherit;
 }
 
 /* FEATURE CARDS */
@@ -736,12 +785,6 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 15px;
-}
-
-.visitor-footer-logo {
-  font-family: Georgia, serif;
-  font-weight: bold;
-  font-size: 22px;
 }
 
 .visitor-footer p,
@@ -942,7 +985,6 @@
   }
 
   .visitor-job-grid,
-  .visitor-developer-grid,
   .visitor-feature-grid {
     grid-template-columns: 1fr;
   }
@@ -1038,17 +1080,6 @@
   color: var(--v-brown);
 }
 
-.auth-choice-logo {
-  font-family: Georgia, serif;
-  font-size: 26px;
-  font-weight: bold;
-  margin-bottom: 30px;
-}
-
-.auth-choice-logo em {
-  font-style: italic;
-}
-
 .auth-choice-card h1 {
   font-family: Georgia, serif;
   font-weight: normal;
@@ -1116,14 +1147,3 @@
   color: var(--v-brown);
   border: 1px solid var(--v-border);
 }
-
-#visitor-developers .visitor-developer-grid { grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr)); }
-#visitor-developers .visitor-developer-card { min-width:0; display:flex; flex-direction:column; align-items:flex-start; gap:16px; }
-#visitor-developers .visitor-developer-header { justify-content:flex-start; align-items:center; gap:14px; }
-#visitor-developers .visitor-developer-header h3 { margin:0; line-height:1.2; overflow-wrap:anywhere; }
-#visitor-developers .visitor-developer-header p { margin:4px 0 0; }
-.visitor-developer-avatar { flex-shrink:0; overflow:hidden; }
-.visitor-developer-avatar img { width:100%; height:100%; object-fit:cover; }
-#visitor-developers .visitor-developer-bio { margin:0; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden; }
-#visitor-developers .visitor-view-profile { margin-top:auto; }
-#visitor-developers .visitor-no-jobs { grid-column:1/-1; }

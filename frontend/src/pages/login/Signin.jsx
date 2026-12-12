@@ -1,3 +1,4 @@
+import Logo from "../../components/Logo";
 
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
@@ -64,7 +65,7 @@ function SignIn() {
 
       <form className="signin-form" onSubmit={handleSubmit}>
 
-        <Link className="signin-brand" to="/" aria-label="DevOnDeck home">Dev<em>On</em>Deck.</Link>
+        <div className="signin-brand"><Logo /></div>
         <h2>Welcome Back</h2>
         <p>Connect to your DevOnDeck account</p>
 

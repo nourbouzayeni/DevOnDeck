@@ -1,6 +1,8 @@
+import Logo from "../../components/Logo";
 import { useEffect, useState } from "react";
 import { Link, Navigate, useNavigate, useLocation, useParams } from "react-router-dom";
 import { profileRequest } from "../../services/profileApi";
+import Messages from "./Messages";
 import DeveloperCv from "./DeveloperCv";
 import ProfileEditor from "./ProfileEditor";
 import "./profiles.css";
@@ -40,16 +42,17 @@ export function Dashboard({ role, children }) {
   }
   if (developer) return <DeveloperHome user={user} logout={logout} sessionError={error} />;
   return <div className="profile-shell">
-    <aside className="profile-sidebar"><Link className="workspace-brand" to="/" aria-label="DevOnDeck home"><strong>Dev<i>On</i>Deck.</strong></Link>
+    <aside className="profile-sidebar"><div><Logo /></div>
       <span>{developer ? "Developer workspace" : "Recruiter workspace"}</span>
       <Link to="/">Home</Link>
       <Link to={home}>{developer ? "My dashboard" : "Developer directory"}</Link>
+      <Link to="/recruiter-dashboard/messages">Messages</Link>
       <Link to="/recruiter-dashboard/profile">Company profile</Link>
     </aside>
     
     <main><header className="profile-top"><span>{developer ? "My workspace" : "Talent search"}</span><button onClick={logout}>Sign out</button></header>
       <div className="profile-content">{error && <p role="alert">{error}</p>}
-{pathname.endsWith("/profile") ? <ProfilRecruteur /> : <DeveloperDirectory base="/recruiter-dashboard" />}</div>    </main></div>;
+{pathname.endsWith("/messages") ? <Messages user={user}/> : pathname.endsWith("/profile") ? <ProfilRecruteur /> : <DeveloperDirectory base="/recruiter-dashboard" />}</div>    </main></div>;
 }
 
 const groups = [["featuredLanguages", "Featured languages"], ["otherLanguages", "Other languages"], ["frameworks", "Frameworks"], ["libraries", "Libraries"]];
@@ -61,6 +64,7 @@ function Chips({ items }) {
 }
 function Details({ profile: p }) {
   return <article className="profile-card profile-details">
+    {p.photo && <img className="edit-photo" src={p.photo} alt="Profile photo" />}
     <h2>Professional profile</h2><p>{p.biography || "No biography added yet."}</p>
     {groups.map(([key, title]) => p[key].length > 0 && <section key={key}><h3>{title}</h3><Chips items={p[key]} /></section>)}
     {p.skills && <section><h3>Additional skills</h3><p>{p.skills}</p></section>}
@@ -77,7 +81,7 @@ function DeveloperHome({ user, logout, sessionError }) {
   const navigate = useNavigate();
   const location = useLocation();
   const [section, setPage] = useState("Overview");
-  const page = location.pathname.startsWith("/developer-dashboard/developers") ? "Developers" : location.pathname.endsWith("/jobs") ? "Jobs" : section;
+  const page = location.pathname.endsWith("/messages") ? "Messages" : location.pathname.startsWith("/developer-dashboard/developers") ? "Developers" : location.pathname.endsWith("/jobs") ? "Jobs" : section;
   const [activity] = useResource("/workspace");
 
   const [editing, setEditing] = useState(false);
@@ -100,8 +104,8 @@ function DeveloperHome({ user, logout, sessionError }) {
   }
   if (p === undefined) return <Feedback state={state} />;
   function go(next) {
-    navigate(next === "Developers" ? "/developer-dashboard/developers" : "/developer-dashboard");
-    setPage(next === "Developers" ? "Overview" : next);
+    navigate(next === "Messages" ? "/developer-dashboard/messages" : next === "Developers" ? "/developer-dashboard/developers" : "/developer-dashboard");
+    setPage(next === "Developers" || next === "Messages" ? "Overview" : next);
     setEditing(false);
     setMessage("");
   }
@@ -111,10 +115,10 @@ function DeveloperHome({ user, logout, sessionError }) {
   }
   const skills = p ? allSkills(p) : [];
   const completed = [p?.biography, skills.length, p?.education, p?.portfolio, p?.experience || p?.workExperience].filter(Boolean).length;
-  return <DeveloperWorkspace user={user} page={page} go={go} edit={edit} logout={logout}>
+  return <DeveloperWorkspace user={user} photo={p?.photo} page={page} go={go} edit={edit} logout={logout}>
     {sessionError && <p role="alert">{sessionError}</p>}
     {message && <p role="status">{message}</p>}
-    {page === "Developers" ? <DeveloperDirectory base="/developer-dashboard/developers" /> : page === "Jobs" || page === "Applications" ? <Postuler /> : page === "My CV" ? <CvPage /> : page === "My profile" ? <>      {editing ? <ProfileEditor profile={p} onSave={save} busy={busy} onCancel={() => setEditing(false)} /> : <>
+    {page === "Messages" ? <Messages user={user}/> : page === "Developers" ? <DeveloperDirectory base="/developer-dashboard/developers" /> : page === "Jobs" || page === "Applications" ? <Postuler /> : page === "My CV" ? <CvPage /> : page === "My profile" ? <>      {editing ? <ProfileEditor profile={p} onSave={save} busy={busy} onCancel={() => setEditing(false)} /> : <>
         {p && <Details profile={p} />}
         <div className="profile-controls"><button onClick={edit}>{p ? "Edit profile" : "Create profile"}</button>
           {p && <button disabled={busy} onClick={remove}>Delete profile</button>}</div>
@@ -146,7 +150,10 @@ function DeveloperDirectory({ base }) {
       {[...new Set(directory.flatMap(allSkills))].sort().map(s => <option key={s}>{s}</option>)}</select></label></aside>
       <section><p>{results.length} {results.length === 1 ? "developer" : "developers"}</p><div className="talent-grid">
         {results.map(p => <Link className="talent-card" key={p.id} to={(base === "/recruiter-dashboard" ? base + "/developers" : base) + "/" + p.id}>
-          <span className="profile-avatar">{p.firstName?.[0]}{p.lastName?.[0]}</span><h2>{p.firstName} {p.lastName}</h2>
+          <span className="profile-avatar">
+            {p.photo ? <img src={p.photo} alt="" loading="lazy"/> : (p.firstName?.[0] || "") + (p.lastName?.[0] || "")}
+          </span>
+          <h2>{p.firstName} {p.lastName}</h2>
           <p>{p.biography || "Developer"}</p><Chips items={allSkills(p)} /></Link>)}</div>
         {!results.length && <p>{directory.length ? "No developers match these filters." : "No developer profiles yet."}</p>}</section></div></>;
 }

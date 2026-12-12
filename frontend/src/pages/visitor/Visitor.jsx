@@ -1,3 +1,4 @@
+import Logo from "../../components/Logo";
 
 import { Link, useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
@@ -14,6 +15,16 @@ function Visitor({ section = "Overview" }) {
   const navigate = useNavigate();
   const [user, setUser] = useState(null);
   const accountPath = accountRoutes[user?.role];
+  const [photo, setPhoto] = useState(null);
+  useEffect(() => {
+    if (user?.role !== "DEVELOPER") return;
+    let active = true;
+    sessionRequest("/profiles/me")
+      .then(response => response.ok ? response.json() : null)
+      .then(profile => { if (active) setPhoto(profile?.photo); })
+      .catch(() => { if (active) setPhoto(null); });
+    return () => { active = false; };
+  }, [user]);
   useEffect(() => {
     let current = true;
     sessionRequest("/auth/me")
@@ -34,6 +45,7 @@ function Visitor({ section = "Overview" }) {
   const [developers, setDevelopers] = useState([]);
   const [loadingDevelopers, setLoadingDevelopers] = useState(true);
   const [developersError, setDevelopersError] = useState("");
+  const [directoryAttempt, setDirectoryAttempt] = useState(0);
 
   const [activeSection, setActiveSection] = useState(section);
   useEffect(() => {
@@ -44,25 +56,26 @@ function Visitor({ section = "Overview" }) {
 
 // Charger les développeurs depuis Spring Boot
 useEffect(() => {
+  let active = true;
   const loadDevelopers = async () => {
     try {
       setLoadingDevelopers(true);
       setDevelopersError("");
 
       const data = await getDevelopers();
-      setDevelopers(data);
+      if (active) setDevelopers(data);
 
     } catch (error) {
-      console.error("Erreur chargement développeurs :", error);
-      setDevelopersError("Impossible de charger les développeurs.");
+      if (active) setDevelopersError(error.message);
 
     } finally {
-      setLoadingDevelopers(false);
+      if (active) setLoadingDevelopers(false);
     }
   };
 
   loadDevelopers();
-}, []);
+  return () => { active = false; };
+}, [directoryAttempt]);
 
 
 useEffect(() => {
@@ -192,14 +205,11 @@ const handleApply = () => {
       {/* SIDEBAR */}
       <aside className="visitor-sidebar">
 
-        <div className="visitor-logo">
-          <span className="visitor-logo-icon">▰</span>
-          <span>Dev<em>On</em>Deck</span>
-        </div>
+        <div className="visitor-logo"><Logo /></div>
 
         <div className="visitor-workspace">
           <Link className="visitor-avatar" aria-label={accountPath ? "Open my account" : "Sign in"} to={accountPath || "/signin"}>
-            {user?.firstName?.charAt(0) || "V"}
+            {photo ? <img src={photo} alt="" /> : user?.firstName?.charAt(0) || "V"}
           </Link>
 
           <div>
@@ -570,7 +580,7 @@ const handleApply = () => {
     <div className="visitor-no-jobs">
       <h3>Unable to load developers</h3>
       <p>{developersError}</p>
-      <button onClick={() => window.location.reload()}>
+      <button onClick={() => setDirectoryAttempt(attempt => attempt + 1)}>
         Try again
       </button>
     </div>
@@ -585,33 +595,22 @@ const handleApply = () => {
       >
         <div className="visitor-developer-header">
           <div className="visitor-developer-avatar">
-            {developer.initials}
+            {developer.photo ? <img src={developer.photo} alt="" loading="lazy" /> : developer.initials}
           </div>
-
-          <span className="visitor-availability">
-            {developer.availability}
-          </span>
+          <div className="visitor-developer-identity">
+            <h3>{developer.name || "Developer"}</h3>
+            {developer.name && <p>{developer.title}</p>}
+            {developer.location && <p>{developer.location}</p>}
+          </div>
         </div>
 
-        <h3>{developer.title}</h3>
-
-        <p className="visitor-developer-name">
-          {developer.name}
-        </p>
-
-        <p className="visitor-developer-location">
-          ⌖ {developer.location}
-        </p>
-
-        <p className="visitor-developer-bio">
-          {developer.bio}
-        </p>
-
-        <div className="visitor-job-skills">
-          {(developer.skills || []).map((skill) => (
-            <span key={skill}>{skill}</span>
-          ))}
-        </div>
+        {developer.bio?.trim() && <p className="visitor-developer-bio">{developer.bio}</p>}
+        {developer.skills.length > 0 && (
+          <div className="visitor-job-skills">
+            {developer.skills.slice(0, 5).map(skill => <span key={skill}>{skill}</span>)}
+            {developer.skills.length > 5 && <span>+{developer.skills.length - 5}</span>}
+          </div>
+        )}
 
         <button
           className="visitor-view-profile"
@@ -721,9 +720,7 @@ const handleApply = () => {
         {/* FOOTER */}
         <footer className="visitor-footer">
 
-          <div className="visitor-footer-logo">
-            Dev<em>On</em>Deck
-          </div>
+          <Logo />
 
           <p>Connecting developers and organizations.</p>
 
@@ -873,7 +870,7 @@ const handleApply = () => {
             <div className="visitor-modal-header">
 
               <div className="visitor-developer-avatar modal-avatar">
-                {selectedDeveloper.initials}
+                {selectedDeveloper.photo ? <img src={selectedDeveloper.photo} alt="" /> : selectedDeveloper.initials}
               </div>
 
               <div>
@@ -885,7 +882,7 @@ const handleApply = () => {
 
             <div className="visitor-modal-meta">
 
-              <span>⌖ {selectedDeveloper.location}</span>
+              {selectedDeveloper.location && <span>⌖ {selectedDeveloper.location}</span>}
 
               <span>
                 {selectedDeveloper.availability}

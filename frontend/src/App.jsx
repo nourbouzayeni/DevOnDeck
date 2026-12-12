@@ -18,6 +18,8 @@ function App() {
         <Route path="/developer-dashboard/developers/:id?" element={<Dashboard role="DEVELOPER" />} />
         <Route path="/recruiter-dashboard" element={<Dashboard role="RECRUITER" />} />
         <Route path="/recruiter-dashboard/developers/:id" element={<Dashboard role="RECRUITER" />} />
+        <Route path="/developer-dashboard/messages" element={<Dashboard role="DEVELOPER" />} />
+        <Route path="/recruiter-dashboard/messages" element={<Dashboard role="RECRUITER" />} />
         <Route path="/recruiter-dashboard/profile" element={<Dashboard role="RECRUITER" />} />
         <Route path="/" element={<Visitor />} />
         <Route path="/developers" element={<Visitor section="Developers" />} />

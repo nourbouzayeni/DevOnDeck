@@ -1,6 +1,6 @@
+import Logo from "../../components/Logo";
 import ExperienceFields from "../profiles/ExperienceFields";
 import { useState } from "react";
-import { Link } from "react-router-dom";
 import PhoneInput, {
   isValidPhoneNumber
 } from "react-phone-number-input";
@@ -225,11 +225,7 @@ function Signup() {
           PARTIE GAUCHE
       ============================== */}
       <div className="signup-left">
-        <div className="brand">
-          <h1>
-            <Link to="/" aria-label="DevOnDeck home">Dev<span>On</span>Deck.</Link>
-          </h1>
-        </div>
+        <h1><Logo /></h1>
         {role === "developer" ? (
           <div className="left-content">
             <span className="welcome-tag">
