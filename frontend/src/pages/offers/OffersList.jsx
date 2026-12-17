@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { getMyOffers } from "../../services/offerService";
 import "./OfferLists.css";
+import { Link } from "react-router-dom";
 function OffersList() {
   const [offers, setOffers] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -23,7 +24,11 @@ function OffersList() {
   }, []);
 
   return (
+    
     <div className="offers-list-page">
+      <Link to="/recruiter-dashboard" className="back-to-dashboard">
+  <span>←</span> Back to Dashboard
+</Link>
       <div className="offers-list-container">
         <div className="offers-list-header">
           <div>

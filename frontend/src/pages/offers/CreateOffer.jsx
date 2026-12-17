@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { createOffer } from "../../services/offerService";
 import "./CreateOffer.css";
+import { Link } from "react-router-dom";
 
 function CreateOffer() {
   const [formData, setFormData] = useState({
@@ -67,6 +68,10 @@ function CreateOffer() {
 
   return (
     <div className="create-offer-page">
+    <Link to="/recruiter-dashboard" className="back-to-dashboard">
+  <span className="back-icon">←</span>
+  <span className="back-label">Back to Dashboard</span>
+</Link>
       <div className="create-offer-card">
         <div className="create-offer-header">
           <h1>Publish a Job Offer</h1>
