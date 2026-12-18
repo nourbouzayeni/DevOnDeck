@@ -1,5 +1,5 @@
 import '../api.dart';
-import '../models/jobOffer.dart';
+import '../Models/jobOffer.dart';
 
 class OffersService {
   final Api api;

@@ -80,7 +80,7 @@ class AdminReclamations extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: const Text('Complaints'),
+      title: const Text('Admin dashboard'),
       actions: [
         IconButton(
           tooltip: 'Sign out',
@@ -90,43 +90,83 @@ class AdminReclamations extends StatelessWidget {
       ],
     ),
     body: Loaded(
-      () => api.list('/admin/reclamations'),
-      (items, refresh) => ListView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: pad,
-        children: [
-          if (items.isEmpty) const Text('No complaints.'),
-          for (final r in items) ...[
-            panel([
-              Text(str(r['subject']), style: titleStyle),
-              Text('${str(r['authorName'])}, ${str(r['authorEmail'])}'),
-              gap,
-              Text(str(r['message'])),
-              gap,
-              DropdownButton<String>(
-                value: str(r['status']),
-                items: [
-                  for (final s in statuses)
-                    DropdownMenuItem(value: s, child: Text(s)),
-                ],
-                onChanged: (s) async {
-                  try {
-                    await api.request(
-                      '/admin/reclamations/${r['id']}/status',
-                      method: 'PUT',
-                      data: {'status': s},
-                    );
-                    await refresh();
-                  } catch (e) {
-                    if (context.mounted) notice(context, e);
-                  }
-                },
-              ),
-            ]),
+      () => Future.wait<dynamic>([
+        api.request('/admin/dashboard/stats'),
+        api.list('/admin/reclamations'),
+      ]),
+      (data, refresh) {
+        final stats = data[0] as Json;
+        final items = (data[1] as List).cast<Json>();
+        final cards = <(String, dynamic)>[
+          ('Developers', stats['developerCount']),
+          ('Recruiters', stats['recruiterCount']),
+          ('Registered users', stats['userCount']),
+          ('All job offers', stats['offerCount']),
+          ('Published offers', stats['publishedOfferCount']),
+          ('Applications', stats['applicationCount']),
+          ('Open complaints', stats['openReclamationCount']),
+          ('Resolved complaints', stats['resolvedReclamationCount']),
+        ];
+
+        return ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: pad,
+          children: [
+            Text('Site statistics', style: titleStyle),
             gap,
+            GridView.count(
+              crossAxisCount: 2,
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              crossAxisSpacing: 10,
+              mainAxisSpacing: 10,
+              childAspectRatio: 1.45,
+              children: [
+                for (final card in cards)
+                  panel([
+                    Text(card.$1, maxLines: 2, overflow: TextOverflow.ellipsis),
+                    const SizedBox(height: 8),
+                    Text('${card.$2}', style: titleStyle.copyWith(fontSize: 28)),
+                  ]),
+              ],
+            ),
+            gap,
+            Text('Manage complaints', style: titleStyle),
+            gap,
+            if (items.isEmpty) const Text('No complaints.'),
+            for (final r in items) ...[
+              panel([
+                Text(str(r['subject']), style: titleStyle),
+                Text('${str(r['authorName'])}, ${str(r['authorEmail'])}'),
+                gap,
+                Text(str(r['message'])),
+                gap,
+                DropdownButton<String>(
+                  value: str(r['status']),
+                  items: [
+                    for (final s in statuses)
+                      DropdownMenuItem(value: s, child: Text(s)),
+                  ],
+                  onChanged: (s) async {
+                    if (s == null) return;
+                    try {
+                      await api.request(
+                        '/admin/reclamations/${r['id']}/status',
+                        method: 'PUT',
+                        data: {'status': s},
+                      );
+                      await refresh();
+                    } catch (e) {
+                      if (context.mounted) notice(context, e);
+                    }
+                  },
+                ),
+              ]),
+              gap,
+            ],
           ],
-        ],
-      ),
+        );
+      },
     ),
   );
 }
