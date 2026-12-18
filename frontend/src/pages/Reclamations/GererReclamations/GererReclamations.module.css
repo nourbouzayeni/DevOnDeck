@@ -31,21 +31,22 @@
 
 .topbar > button {
     justify-self: end;
-    min-height: 38px;
+    min-height: 48px;
     padding: 0 16px;
     border: 1px solid rgba(67, 47, 46, 0.35);
     border-radius: 8px;
     background: transparent;
     color: var(--chocolate, #432F2E);
-    font: 800 12px/1 "Manrope", sans-serif;
+    font: 800 20px/1 "Manrope", sans-serif;
     white-space: nowrap;
     cursor: pointer;
     transition: background 0.15s, border-color 0.15s;
 }
 
 .topbar > button:hover {
-    background: rgba(254, 239, 184, 0.6);
-    border-color: var(--chocolate, #432F2E);
+background: var(--chocolate, #432F2E);
+color: var(--butter, #FEEFB8);
+ border-color: var(--chocolate, #432F2E);
 }
 
 /* ---------- Contenu ---------- */
@@ -56,9 +57,9 @@
 }
 
 .title {
-    margin: 0 0 22px;
+    margin: 0 0 32px;
     font-family: "Bodoni Moda", Georgia, serif;
-    font-size: clamp(32px, 4vw, 46px);
+    font-size: clamp(40px, 5vw, 56px);
     font-weight: 700;
     line-height: 1.05;
     letter-spacing: -0.05em;
@@ -69,72 +70,53 @@
     margin: 0 0 16px;
     padding: 11px 14px;
     border-radius: 8px;
-    font-size: 14px;
+    font-size: 18px;
     font-weight: 600;
 }
 
 .erreur { background: #fdecea; color: #b3261e; }
 .succes { background: #e6f0d5; color: #54682e; }
 
-/* ---------- Filtres par statut ---------- */
-.filtres {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-bottom: 24px;
+/* ---------- Tableau par statut ---------- */
+.marque { display: flex; align-items: center; gap: 8px; }
+.topbar .marque span,
+.topbar .marque .etiquette {
+    font: 700 38px/1 "Bodoni Moda", Georgia, serif;
+    letter-spacing: -0.04em;
 }
-
-.filtres button {
-    min-height: 40px;
-    padding: 0 16px;
-    border: 1px solid rgba(67, 47, 46, 0.3);
-    border-radius: 999px;
-    background: var(--card, #fffdf7);
-    color: var(--chocolate, #432F2E);
-    font: 800 13px/1 "Manrope", sans-serif;
-    cursor: pointer;
-    transition: background 0.15s, border-color 0.15s;
-}
-
-.filtres button:hover {
-    background: rgba(254, 239, 184, 0.6);
-    border-color: var(--chocolate, #432F2E);
-}
-
-.filtres .actif,
-.filtres .actif:hover {
-    background: var(--chocolate, #432F2E);
-    border-color: var(--chocolate, #432F2E);
-    color: var(--butter, #FEEFB8);
-}
-
-/* ---------- Liste ---------- */
-.reclamations {
+.tableau {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-    gap: 16px;
-    align-items: stretch;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    align-items: start;
 }
 
-/* ---------- Téléphone ---------- */
+.colonne {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px;
+    border-radius: 16px;
+}
+
+.EN_ATTENTE { background: var(--butter, #FEEFB8); }
+.EN_COURS { background: var(--blue, #C4DAE8); }
+.RESOLUE { background: #DDEBCB; }
+
+.entete { margin: 0; font-size: 28px; font-weight: 800; }
+.vide { margin: 0; font-size: 20px; }
+
+/* ---------- Téléphone et tablette ---------- */
+@media (max-width: 800px) {
+    .tableau { grid-template-columns: 1fr; }
+}
+
 @media (max-width: 600px) {
     .topbar {
         grid-template-columns: auto 1fr auto;
         min-height: 56px;
         padding: 0 14px;
     }
-    .topbar strong { justify-self: center; font-size: 10px; }
     .topbar > button { min-height: 42px; padding: 0 12px; }
-
     .container { padding: 22px 16px 44px; }
-
-    .filtres {
-        flex-wrap: nowrap;
-        margin-right: -16px;
-        padding-right: 16px;
-        overflow-x: auto;
-    }
-    .filtres button { flex: none; min-height: 44px; }
-
-    .reclamations { grid-template-columns: 1fr; }
 }
