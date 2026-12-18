@@ -404,3 +404,64 @@
   color: #432F2E;
   transform: translateX(-3px);
 }
+/* EDIT / DELETE ACTIONS */
+
+.offer-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 20px;
+  padding-top: 17px;
+  border-top: 1px solid var(--line);
+}
+
+.edit-offer-btn,
+.delete-offer-btn {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 11px 15px;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all 0.25s ease;
+}
+
+.edit-offer-btn {
+  background: #E4F1E7;
+  color: #426B4D;
+  border: 1px solid #C9DFCE;
+}
+
+.edit-offer-btn:hover {
+  background: #B8D9C5;
+  transform: translateY(-2px);
+}
+
+.delete-offer-btn {
+  background: #FFF0ED;
+  color: #A33D32;
+  border: 1px solid #F0D1CC;
+}
+
+.delete-offer-btn:hover {
+  background: #F4D9D4;
+  transform: translateY(-2px);
+}
+
+.delete-offer-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* RESPONSIVE ACTIONS */
+
+@media (max-width: 380px) {
+  .offer-actions {
+    flex-direction: column;
+  }
+}
