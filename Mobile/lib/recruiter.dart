@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'api.dart';
 import 'ui.dart';
 import 'reclamations.dart';
+import 'screens/offersScreen.dart';
 
 class RecruiterHome extends StatefulWidget {
   final Api api;
@@ -109,6 +110,24 @@ class _RecruiterHomeState extends State<RecruiterHome> {
                 child: const Text('Save profile'),
               ),
             ],
+      FilledButton(
+        onPressed: busy ? null : save,
+        child: const Text('Save profile'),
+      ),
+
+      const SizedBox(height: 12),
+
+      FilledButton.icon(
+        icon: const Icon(Icons.work_outline),
+        label: const Text('Mes offres'),
+        onPressed: () {
+          Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (_) => OffersScreen(api: widget.api),
+            ),
+          );
+        },
+      ),
           ),
   );
 }
