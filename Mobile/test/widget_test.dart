@@ -4,6 +4,7 @@ import 'package:flutter/services.dart' show MethodChannel;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:devondeck_mobile/api.dart';
 import 'package:devondeck_mobile/main.dart';
+import 'package:devondeck_mobile/visitor.dart';
 import 'package:devondeck_mobile/documents.dart';
 import 'package:devondeck_mobile/profiles.dart';
 import 'package:image/image.dart' as img;
@@ -22,7 +23,10 @@ class SampleApi extends Api {
     'featuredLanguages': ['Python'],
   };
 
+  List<Json>? applications = <Json>[];
   final messages = <Json>[];
+  final otherPeople = <Json>[];
+  int pdfDownloads = 0;
 
   Json cv = {
     'fields': {'entries': []},
@@ -57,8 +61,16 @@ class SampleApi extends Api {
       case '/workspace':
         return {'profileViews': 12, 'entries': []};
 
+      case '/applications/mine':
+        return applications ?? (throw const ApiError('Unavailable'));
+
+      case '/offers':
+      case '/jobs':
+      case '/developers':
+        return <Json>[];
+
       case '/profiles':
-        return [person!];
+        return [person!, ...otherPeople];
 
       case '/profiles/1':
         return person!;
@@ -70,6 +82,11 @@ class SampleApi extends Api {
         return cv;
 
       case '/workspace/cv/file':
+        if (method == 'GET') {
+          expect(rawBytes, isTrue);
+          pdfDownloads++;
+          return Uint8List.fromList('%PDF-test'.codeUnits);
+        }
         expect(method, 'PUT');
         expect(pdf, isNotEmpty);
         cv['filename'] = filename;
@@ -98,6 +115,161 @@ class SampleApi extends Api {
 }
 
 void main() {
+  testWidgets('Applications counts submissions independently of activity', (
+    tester,
+  ) async {
+    final api = SampleApi()
+      ..applications = [
+        {'id': 1, 'offerId': 10, 'status': 'SENT'},
+        {'id': 2, 'offerId': 11, 'status': 'SENT'},
+      ];
+    addTearDown(api.close);
+    await tester.pumpWidget(DevOnDeck(session: (api: api, user: user)));
+    await tester.pumpAndSettle();
+
+    final tile = find.ancestor(
+      of: find.text('Applications'),
+      matching: find.byType(FractionallySizedBox),
+    );
+    Finder count(String value) =>
+        find.descendant(of: tile, matching: find.text(value));
+
+    expect(count('2'), findsOneWidget);
+    for (final empty in [true, false]) {
+      api.applications = empty ? <Json>[] : null;
+      await tester.tap(find.text('Profile'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Home'));
+      await tester.pumpAndSettle();
+      expect(count(empty ? '0' : '—'), findsOneWidget);
+    }
+  });
+
+  testWidgets('People combines exact skills and text, then resets both', (
+    tester,
+  ) async {
+    final api = SampleApi();
+    api.person!['frameworks'] = ['Django'];
+    api.otherPeople.addAll([
+      {'firstName': 'Lina', 'skills': 'python, FastAPI'},
+      {'firstName': 'Yassine', 'skills': 'Django, Jython'},
+    ]);
+    await tester.pumpWidget(DevOnDeck(session: (api: api, user: user)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('People'));
+    await tester.pumpAndSettle();
+    expect(find.text('3 results'), findsOneWidget);
+    await tester.tap(find.text('Skills'));
+    await tester.pumpAndSettle();
+    for (final skill in ['Python', 'Django']) {
+      await tester.tap(find.widgetWithText(FilterChip, skill));
+      await tester.pumpAndSettle();
+      expect(
+        find.text(skill == 'Python' ? '2 results' : '1 result'),
+        findsOneWidget,
+      );
+    }
+    expect(find.text('Nour Mejri'), findsOneWidget);
+    await tester.enterText(find.byType(TextFormField), 'Lina');
+    await tester.pumpAndSettle();
+    expect(find.text('0 results'), findsOneWidget);
+    await tester.tap(find.text('Reset'));
+    await tester.pumpAndSettle();
+    expect(find.text('3 results'), findsOneWidget);
+    expect(find.text('Lina'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Yassine'),
+      150,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Yassine'), findsOneWidget);
+  });
+
+  testWidgets('Checklist focuses the missing field and updates after save', (
+    tester,
+  ) async {
+    final api = SampleApi();
+    await tester.pumpWidget(DevOnDeck(session: (api: api, user: user)));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('40%'), findsOneWidget);
+    await tester.tap(find.text('Profile checklist (2/5)'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Education'));
+    await tester.tap(find.text('Education'));
+    await tester.pumpAndSettle();
+    final education = find.byKey(const ValueKey('education'));
+    final input = find.descendant(
+      of: education,
+      matching: find.byType(EditableText),
+    );
+    expect(tester.widget<EditableText>(input).focusNode.hasFocus, isTrue);
+    await tester.enterText(education, 'ISG Bizerte');
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Save profile'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save profile'));
+    await tester.pumpAndSettle();
+    expect(api.person!['education'], 'ISG Bizerte');
+    expect(find.textContaining('60%'), findsOneWidget);
+    expect(find.text('Profile checklist (3/5)'), findsOneWidget);
+  });
+
+  testWidgets('CV preview downloads once and renders one page at a time', (
+    tester,
+  ) async {
+    final api = SampleApi();
+    api.cv['filename'] = 'my-cv.pdf';
+    final pages = <int>[];
+    const channel = MethodChannel('devondeck/documents');
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      expect(call.method, 'renderCvPage');
+      expect(call.arguments['bytes'], '%PDF-test'.codeUnits);
+      pages.add(call.arguments['index'] as int);
+      return {
+        'image': img.encodePng(img.Image(width: 50, height: 75)),
+        'count': 2,
+      };
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    Future<void> waitForPage() async {
+      // Flutter decodes PNGs on an engine thread, outside the fake test clock.
+      await tester.pump();
+      for (
+        var i = 0;
+        i < 50 && find.byType(InteractiveViewer).evaluate().isEmpty;
+        i++
+      ) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 10)),
+        );
+        await tester.pump(const Duration(milliseconds: 20));
+      }
+      expect(find.byType(InteractiveViewer), findsOneWidget);
+      await tester.pumpAndSettle();
+    }
+
+    await tester.pumpWidget(DevOnDeck(session: (api: api, user: user)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('My CV'));
+    await tester.pumpAndSettle();
+    expect(api.pdfDownloads, 0);
+    await tester.tap(find.text('Preview PDF'));
+    await waitForPage();
+    expect(find.text('Page 1 of 2'), findsOneWidget);
+    await tester.tap(find.byTooltip('Next page'));
+    await waitForPage();
+    expect(find.text('Page 2 of 2'), findsOneWidget);
+    await tester.tap(find.byTooltip('Previous page'));
+    await waitForPage();
+    expect(pages, [0, 1, 0]);
+    expect(api.pdfDownloads, 1);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('my-cv.pdf'), findsOneWidget);
+  });
+
   testWidgets('PDF import shows a draft and waits for review before saving', (
     tester,
   ) async {
@@ -214,7 +386,15 @@ void main() {
     expect(data.length, lessThanOrEqualTo(100000));
   });
 
-  testWidgets('Both signup forms open from the start screen', (tester) async {
+  // The animated visitor illustration never settles.
+  Future<void> transition(WidgetTester tester) async {
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump();
+  }
+
+  testWidgets('Sign in links to both signup forms and back to visitors', (tester) async {
     tester.view.physicalSize = const Size(320, 640);
     tester.view.devicePixelRatio = 1;
 
@@ -222,7 +402,14 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     await tester.pumpWidget(const DevOnDeck());
-
+    await transition(tester);
+    await tester.tap(find.byIcon(Icons.login));
+    await transition(tester);
+    expect(find.text("Don't have an account yet?"), findsOneWidget);
+    await tester.ensureVisible(find.text('Sign up'));
+    await tester.pump();
+    await tester.tap(find.text('Sign up'));
+    await transition(tester);
     expect(find.text('Create your account'), findsOneWidget);
 
     for (final role in ['Developer', 'Recruiter']) {
@@ -239,9 +426,43 @@ void main() {
       await tester.pageBack();
       await tester.pumpAndSettle();
     }
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('Welcome back.'), findsOneWidget);
+    await tester.pageBack();
+    await transition(tester);
+    expect(find.byType(VisitorScreen), findsOneWidget);
   });
 
-  testWidgets('Session expiry returns the workspace to signup', (tester) async {
+  testWidgets('Visitor menu and account buttons open the right signup route', (tester) async {
+    await tester.pumpWidget(const DevOnDeck());
+    await transition(tester);
+    await tester.tap(find.byIcon(Icons.menu));
+    await transition(tester);
+    await tester.tap(find.text('Sign up'));
+    await tester.pumpAndSettle();
+    expect(find.text('Create your account'), findsOneWidget);
+    await tester.tap(find.text('Already have an account? Sign in'));
+    await tester.pumpAndSettle();
+    expect(find.text('Welcome back.'), findsOneWidget);
+    await tester.pageBack();
+    await transition(tester);
+    for (final role in ['Developer', 'Recruiter']) {
+      final button = find.text(role == 'Developer'
+          ? 'Create developer account'
+          : 'Create organization account');
+      await tester.ensureVisible(button);
+      await tester.pump();
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+      expect(find.text('Join as a $role'), findsOneWidget);
+      await tester.pageBack();
+      await transition(tester);
+      expect(find.byType(VisitorScreen), findsOneWidget);
+    }
+  });
+
+  testWidgets('Session expiry returns the workspace to visitors', (tester) async {
     final api = SampleApi();
 
     await tester.pumpWidget(DevOnDeck(session: (api: api, user: user)));
@@ -251,10 +472,8 @@ void main() {
     expect(find.byType(DeveloperWorkspace), findsOneWidget);
 
     api.onExpired!();
-
-    await tester.pumpAndSettle();
-
-    expect(find.text('Create your account'), findsOneWidget);
+    await transition(tester);
+    expect(find.byType(VisitorScreen), findsOneWidget);
   });
 
   testWidgets(

@@ -1,3 +1,4 @@
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'api.dart';
 import 'ui.dart';
@@ -119,6 +120,23 @@ class MyProfile extends StatelessWidget {
   });
 }
 
+void openDeveloperProfile(BuildContext context, Api api, int id) {
+  open<void>(
+    context,
+    Scaffold(
+      appBar: AppBar(title: const Text('Developer profile')),
+      body: Loaded(
+        () => api.request('/profiles/$id'),
+        (detail, _) => ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: pad,
+          children: profileDetails(detail),
+        ),
+      ),
+    ),
+  );
+}
+
 List<Widget> profileDetails(Json p) {
   final w = p['workExperience'];
   return [
@@ -160,33 +178,106 @@ class Directory extends StatefulWidget {
 }
 
 class _DirectoryState extends State<Directory> {
-  String query = '';
+  final search = TextEditingController();
+  final selected = <String>{};
+  bool showSkills = false;
+
+  @override
+  void dispose() {
+    search.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(
     BuildContext context,
   ) => Loaded(() => widget.api.list('/profiles'), (people, refresh) {
-    final results = people.where(
-      (p) => [
-        fullName(p),
-        p['experience'],
-        ...tags(p),
-      ].join(' ').toLowerCase().contains(query),
-    );
+    final query = search.text.trim().toLowerCase();
+    final labels = <String, String>{};
+    final results = <Json>[];
+    for (final p in people) {
+      final skills = <String>{};
+      for (final skill in tags(p)) {
+        final name = skill.trim();
+        if (name.isEmpty) continue;
+        final key = name.toLowerCase();
+        labels.putIfAbsent(key, () => name);
+        skills.add(key);
+      }
+      if (!skills.containsAll(selected)) continue;
+      final text = [fullName(p), str(p['experience']), ...skills].join(' ');
+      if (text.toLowerCase().contains(query)) results.add(p);
+    }
+    final options = {...labels.keys, ...selected}.toList()..sort();
+    final count = results.length;
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: pad,
       children: [
         heading('Developers'),
         TextFormField(
-          initialValue: query,
+          controller: search,
           decoration: const InputDecoration(
             hintText: 'Search by name, role or skill',
             prefixIcon: Icon(Icons.search),
           ),
-          onChanged: (s) => setState(() => query = s.trim().toLowerCase()),
+          onChanged: (_) => setState(() {}),
         ),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            if (options.isNotEmpty)
+              OutlinedButton.icon(
+                onPressed: () => setState(() => showSkills = !showSkills),
+                icon: Icon(showSkills ? Icons.expand_less : Icons.tune),
+                label: Text(
+                  selected.isEmpty ? 'Skills' : 'Skills (${selected.length})',
+                ),
+              ),
+            Text(count == 1 ? '1 result' : '$count results'),
+            if (selected.isNotEmpty || search.text.isNotEmpty)
+              TextButton(
+                onPressed: () => setState(() {
+                  selected.clear();
+                  search.clear();
+                }),
+                child: const Text('Reset'),
+              ),
+          ],
+        ),
+        if (showSkills && options.isNotEmpty)
+          const Text(
+            'Match all selected skills',
+            style: TextStyle(color: muted),
+          ),
+        if (showSkills || selected.isNotEmpty)
+          Wrap(
+            spacing: 6,
+            children: [
+              for (final key in showSkills ? options : selected)
+                FilterChip(
+                  label: Text(labels[key] ?? key),
+                  selected: selected.contains(key),
+                  selectedColor: butter,
+                  onSelected: (value) => setState(() {
+                    if (value) {
+                      selected.add(key);
+                    } else {
+                      selected.remove(key);
+                    }
+                  }),
+                ),
+            ],
+          ),
         gap,
-        if (results.isEmpty) const Text('No developers found.'),
+        if (results.isEmpty)
+          Text(
+            people.isEmpty
+                ? 'No developers found.'
+                : 'No matches. Try fewer skills or reset your search.',
+          ),
         for (final p in results)
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
@@ -195,20 +286,7 @@ class _DirectoryState extends State<Directory> {
               borderRadius: radius,
               child: InkWell(
                 borderRadius: radius,
-                onTap: () => open(
-                  context,
-                  Scaffold(
-                    appBar: AppBar(title: const Text('Developer profile')),
-                    body: Loaded(
-                      () => widget.api.request('/profiles/${p['id']}'),
-                      (detail, _) => ListView(
-                        physics: const AlwaysScrollableScrollPhysics(),
-                        padding: pad,
-                        children: profileDetails(detail),
-                      ),
-                    ),
-                  ),
-                ),
+                onTap: () => openDeveloperProfile(context, widget.api, p['id']),
                 child: Padding(
                   padding: const EdgeInsets.all(15),
                   child: Column(
@@ -262,11 +340,13 @@ class ProfileEditor extends StatefulWidget {
   final Json user;
   final Json? profile;
   final Json? suggested;
+  final String? initialField;
   const ProfileEditor(
     this.api,
     this.user,
     this.profile, {
     this.suggested,
+    this.initialField,
     super.key,
   });
   @override
@@ -330,6 +410,7 @@ class _EditorState extends State<ProfileEditor> {
       padding: const EdgeInsets.only(bottom: 12),
       child: TextFormField(
         key: ValueKey(key),
+        autofocus: key == widget.initialField,
         initialValue: items
             ? (record[key] as List?)?.join(', ')
             : str(record[key]),
