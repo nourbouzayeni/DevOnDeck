@@ -1,4 +1,4 @@
-# DevOnDeck — Skill-Based Recruitment Platform
+# DevOnDeck  Skill-Based Recruitment Platform
 
 DevOnDeck is a full-stack web and mobile recruitment platform designed to connect developers with recruiters through skill-based job matching, professional profiles, CV analysis and direct communication.
 
@@ -330,12 +330,9 @@ Backend integration tests should use a dedicated test database rather than the p
 | Nour Bouzayeni |
 | Jamila Kefi |
 
-**Institut Supérieur de Gestion de Bizerte**
 
-Licence en Informatique de Gestion — Business Intelligence
 
-Integrated Project — Academic Year 2026–2027
 
----
 
-*DevOnDeck — Connecting developers with opportunities through skills.*
+
+
