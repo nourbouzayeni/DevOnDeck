@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import "./RecruiterApplications.css";
 import {
   profileRequest,
@@ -21,28 +21,36 @@ export default function RecruiterApplications() {
   const [filter, setFilter] = useState("ALL");
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
+  const [revision, setRevision] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  const statusSectionRef = useRef(null);
+
+  useEffect(() => {
+    if (selected) {
+      statusSectionRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    }
+  }, [selected]);
 
   // Récupérer les candidatures depuis le backend
-  async function loadApplications() {
+  function reloadApplications() {
     setLoading(true);
     setError("");
-
-    try {
-      const data = await profileRequest(API);
-      setApplications(data);
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setLoading(false);
-    }
+    setRevision(value => value + 1);
   }
 
   useEffect(() => {
-    loadApplications();
-  }, []);
+    let active = true;
+    profileRequest(API)
+      .then(data => { if (active) setApplications(data); })
+      .catch(err => { if (active) setError(err.message); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [revision]);
 
   // Consulter les détails d'une candidature
   async function viewApplication(id) {
@@ -112,17 +120,18 @@ export default function RecruiterApplications() {
       }
 
       if (response.status === 403) {
-        throw new Error(
-          "You do not have permission to download this CV."
-        );
+        setError("You do not have permission to download this CV.");
+        return;
       }
 
       if (response.status === 404) {
-        throw new Error("The candidate CV was not found.");
+        setError("The candidate CV was not found.");
+        return;
       }
 
       if (!response.ok) {
-        throw new Error("Unable to download the candidate CV.");
+        setError("Unable to download the candidate CV.");
+        return;
       }
 
       const blob = await response.blob();
@@ -252,7 +261,7 @@ export default function RecruiterApplications() {
         </select>
 
         <button
-          onClick={loadApplications}
+          onClick={reloadApplications}
           disabled={loading || busy}
         >
           Refresh
@@ -472,8 +481,9 @@ export default function RecruiterApplications() {
           )}
 
           {/* Modification du statut */}
-          <h3>Update Application Status</h3>
+          <h3 ref={statusSectionRef}>Update Application Status</h3>
 
+          {selected.application.status !== "ACCEPTED" && (
           <div className="application-actions">
 
             <button
@@ -528,6 +538,7 @@ export default function RecruiterApplications() {
             </button>
 
           </div>
+          )}
 
           {/* Feedback visible dans les détails */}
           {busy && (

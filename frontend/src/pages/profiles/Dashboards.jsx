@@ -70,7 +70,31 @@ function useResource(path, allowMissing = false, refreshMs = 0) {
 function Feedback({ state }) {
   return state.error ? <p role="alert">{state.error}</p> : <p role="status">Loading…</p>;
 }
-
+function NotificationList({ items }) {
+  const navigate = useNavigate();
+  if (!items.length) return <p>No notifications yet.</p>;
+  return <ul className="notif-list">
+    {items.map(n => <li key={n.id}>
+      <button type="button" className="notif-item" disabled={!n.link} onClick={() => navigate(n.link)}>
+        <span className="notif-body"><strong>{n.title}</strong><span>{n.detail}</span></span>
+        {n.createdAt && <time className="notif-date" dateTime={n.createdAt}>
+          {new Date(n.createdAt).toLocaleString("en", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}
+        </time>}
+      </button>
+    </li>)}
+  </ul>;
+}
+function RecruiterNotifications() {
+  const [list] = useResource("/recruiter/notifications", false, 15000);
+  if (!list.data) return <Feedback state={list} />;
+  return <section className="recruiter-panel">
+    <div className="panel-heading"><div>
+      <span className="panel-eyebrow">ACTIVITY</span>
+      <h2>Notifications</h2>
+    </div></div>
+    <NotificationList items={list.data} />
+  </section>;
+}
 export function Dashboard({ role, children }) {
   const [session] = useResource("/auth/me");
   const [error, setError] = useState("");
@@ -82,15 +106,13 @@ export function Dashboard({ role, children }) {
   if (role !== user.role) return <Navigate to="/" replace />;
   if (role === "ADMIN") return children;
   async function logout() {
-    if (!window.confirm("Are you sure you want to sign out?")) return;
     try { await profileRequest("/auth/logout", "POST"); navigate("/", { replace: true }); }
     catch (err) { setError(err.message); }
   }
   if (developer) return <DeveloperHome user={user} logout={logout} sessionError={error} />;
-  const applications = [];
   const home = "/recruiter-dashboard";
   const links = [["", "Overview"], ["/offers", "My offers"], ["/create", "Create offer"],
-    ["/applications", "Applications"], ["/developers", "Talent search"], ["/messages", "Messages"],
+    ["/applications", "Applications"], ["/developers", "Talent search"], ["/messages", "Messages"], ["/notifications", "Notifications"],
     ["/profile", "Company profile"], ["/reclamations", "Add complaint"]];
   return <div className="profile-shell recruiter-shell">
     <div className="dev-workspace recruiter-menu">
@@ -107,11 +129,13 @@ export function Dashboard({ role, children }) {
         </nav>
       </aside>
     </div>
-    <main><header className="profile-top"><span>{pathname.endsWith("/applications") ? "Applications" : "Talent search"}</span><button onClick={logout}>Sign out</button></header>
+    <main><header className="profile-top"><span>{(links.find(([p]) => p ? pathname.startsWith(home + p) : pathname === home) || links[0])[1]}</span><button onClick={logout}>Sign out</button></header>
 <div className="profile-content">
   {error && <p role="alert">{error}</p>}
 
-  {pathname.endsWith("/messages") ? (
+  {pathname.endsWith("/notifications") ? (
+      <RecruiterNotifications />
+  ) : pathname.endsWith("/messages") ? (
     <Messages user={user} />
   ) : pathname.endsWith("/profile") ? (
     <ProfilRecruteur />
@@ -161,7 +185,8 @@ function DeveloperHome({ user, logout, sessionError }) {
   const page = Object.keys(developerPages).find(label => developerPages[label] === segment)
     || location.state?.section || "Overview";
 
-  const [activity] = useResource("/workspace");
+  const [activity] = useResource("/workspace", false, 15000);
+  const [applications] = useResource(page === "Overview" ? "/applications/mine" : null, false, 15000);
 
   const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -196,14 +221,13 @@ function DeveloperHome({ user, logout, sessionError }) {
     setEditing(true);
   }
   const skills = p ? allSkills(p) : [];
-  const applications = [];
   const completed = [p?.biography, skills.length, p?.education, p?.portfolio, p?.experience || p?.workExperience].filter(Boolean).length;
   return <DeveloperWorkspace user={user} photo={p?.photo} page={page} go={go} edit={edit} logout={logout}>
     {sessionError && <p role="alert">{sessionError}</p>}
     {message && <p role="status">{message}</p>}
     {page === "Add complaint" ? <EnvoyerReclamation />
       : page === "Messages" ? <Messages user={user}/>
-      : page === "Developers" ? <DeveloperDirectory base="/developer-dashboard/developers" />
+      : page === "Developers" ? <DeveloperDirectory base="/developer-dashboard/developers" ownId={user.id} />
       : page === "Organizations" ? (id ? <RecruiterDetails key={id} /> : <Recruiters />)
       : page === "Discover jobs" ? <Postuler skills={skills} />
       : page === "My applications" ? <MyApplications />
@@ -214,7 +238,7 @@ function DeveloperHome({ user, logout, sessionError }) {
         <div className="profile-controls"><button onClick={edit}>{p ? "Edit profile" : "Create profile"}</button>
           {p && <button disabled={busy} onClick={remove}>Delete profile</button>}</div>
       </>}
-    </> : !activity.data ? <Feedback state={activity}/> : page === "Notifications" ? <section className="card"><h2>Notifications</h2>{activity.data.entries.some(a => a.kind === "NOTIFICATION") ? activity.data.entries.filter(a => a.kind === "NOTIFICATION").map(a => <article key={a.id}><strong>{a.title}</strong><p>{a.detail}</p></article>) : <p>No notifications yet.</p>}</section>
+      </> : !activity.data ? <Feedback state={activity}/> : page === "Notifications" ? <section className="card"><h2>Notifications</h2><NotificationList items={activity.data.entries.filter(a => a.kind === "NOTIFICATION")} /></section>
       : <DeveloperOverview activity={activity.data} applications={applications} user={user} today={today} skills={skills} score={completed * 20} edit={edit} go={go} page={page} />}
   </DeveloperWorkspace>;
 }
@@ -230,12 +254,25 @@ function DeveloperDirectory({ base, ownId }) {
   if (id) return <>
     <Link className="directory-back" to={base}>← All developers</Link>
     {state.data ? <>
-      <h1>{state.data.firstName} {state.data.lastName}</h1>
+      <div className="profile-actions">
+        <h1>{state.data.firstName} {state.data.lastName}</h1>
+        {state.data.userId !== ownId && (
+          <Link
+            className="profile-message-link"
+            to={base.startsWith("/recruiter-dashboard")
+              ? "/recruiter-dashboard/messages"
+              : "/developer-dashboard/messages"}
+            state={{ contactId: state.data.userId }}
+          >
+            Message developer
+          </Link>
+        )}
+      </div>
       <Details profile={state.data} />
     </> : <Feedback state={state}/>}
   </>;
   if (!state.data) return <Feedback state={state} />;
-  const directory = state.data.filter(profile => profile.id !== ownId);
+  const directory = state.data.filter(profile => profile.userId !== ownId);
   const results = directory.filter(p => {
     const tags = allSkills(p);
     const text = [p.firstName, p.lastName, p.biography, p.portfolio, ...tags].join(" ").toLowerCase();
