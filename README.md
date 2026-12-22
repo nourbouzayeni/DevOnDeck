@@ -83,19 +83,6 @@ Users can access their accounts and retrieve updated application data across sup
 
 DevOnDeck combines job discovery, skill matching, applications, candidate evaluation, messaging and notifications within a single platform.
 
-## System Architecture
-
-```mermaid
-flowchart TD
-    A[React Web Application] -->|REST API / HTTPS| C[Spring Boot Backend]
-    B[Flutter Mobile Application] -->|REST API| C
-    C --> D[Spring Security]
-    C --> E[Business Logic]
-    E --> F[Spring Data JPA]
-    F --> G[(PostgreSQL Database)]
-    E --> H[PDFBox CV Extraction]
-```
-
 ## Technology Stack
 
 | Layer | Technologies |
