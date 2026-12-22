@@ -67,6 +67,10 @@ public class SecurityConfig {
                                         "/api/offers/*"
                                 ).permitAll()
 
+                        .requestMatchers(
+                                org.springframework.http.HttpMethod.POST,
+                                "/api/offers"
+                        ).hasRole("RECRUITER")
 
                         .requestMatchers(
                                 "/api/offers/mine",
